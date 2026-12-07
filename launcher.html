@@ -1,0 +1,1595 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="LiteCraft — 轻量 Minecraft 下载与启动器。绿色便携整合包，内置 Node.js 22 与 Eclipse Temurin JRE 21，解压即用，无需安装。">
+<title>LiteCraft — 轻量 Minecraft 启动器 · Windows 便携版下载</title>
+<style>
+  :root{
+    --bg:#fff8fb;--panel:#ffffff;--panel-2:#fff2f7;
+    --border:#f1dfe8;--border-hi:#e3c1d4;
+    --text:#332b36;--dim:#60535f;--muted:#938594;
+    --pink:#cf437c;--pink-soft:#f9dce9;--leaf:#4f8b5d;
+    --cyan:#2f7fa8;--purple:#9663ac;--amber:#b07835;--red:#e2778a;
+    --shadow:0 8px 28px rgba(163,96,131,.11);--shadow-hi:0 16px 38px rgba(163,96,131,.18);
+    --mono:ui-monospace,"SFMono-Regular","JetBrains Mono","Cascadia Code",Consolas,"Liberation Mono",Menlo,monospace;
+    --sans:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+    --radius:10px;--ease:cubic-bezier(.22,.7,.25,1);
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:var(--sans);line-height:1.7;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+  body.no-scroll{overflow:hidden}
+  ::selection{background:var(--pink-soft);color:var(--text)}
+  a{color:inherit;text-decoration:none}
+  button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+  :focus-visible{outline:2px solid var(--pink);outline-offset:3px;border-radius:4px}
+  .mono{font-family:var(--mono)}
+  #mc-scene{position:fixed;inset:0;width:100vw;height:100vh;display:block;z-index:0;pointer-events:none;image-rendering:crisp-edges;image-rendering:pixelated}
+  .scene-veil{
+    position:fixed;inset:0;z-index:0;pointer-events:none;
+    background:
+      radial-gradient(ellipse at 50% 38%,rgba(255,252,253,.38) 0%,transparent 72%),
+      linear-gradient(180deg,rgba(255,250,252,.80) 0%,rgba(255,250,252,.68) 38%,rgba(255,250,252,.50) 70%,rgba(255,250,252,.20) 100%);
+    transition:opacity .9s linear;
+  }
+  main h1,main h2,main h3,main p,main .fact,main .tl-desc,main .note,footer{text-shadow:0 1px 2px rgba(255,255,255,.9)}
+
+  /* ---------- layout ---------- */
+  .layout{position:relative;z-index:1;display:grid;grid-template-columns:266px minmax(0,1fr);max-width:1440px;margin:0 auto}
+  .sidebar{
+    position:sticky;top:0;height:100vh;padding:34px 26px 26px;border-right:1px solid var(--border);
+    display:flex;flex-direction:column;gap:26px;
+    background:linear-gradient(180deg,rgba(255,251,253,.95),rgba(255,248,251,.86));overflow-y:auto;
+  }
+  .brand{display:flex;align-items:center;gap:12px}
+  .brand-mark{
+    width:38px;height:38px;flex:none;border:1px solid var(--pink);border-radius:9px;
+    display:grid;place-items:center;font-family:var(--mono);font-size:15px;font-weight:700;
+    color:#fff;background:var(--pink);box-shadow:0 6px 18px rgba(207,67,124,.22);
+  }
+  .brand-name{font-family:var(--mono);font-size:14.5px;font-weight:700;letter-spacing:.01em}
+  .brand-handle{font-family:var(--mono);font-size:10.5px;color:var(--muted);margin-top:-3px}
+  .status{
+    display:inline-flex;align-items:center;gap:9px;width:max-content;padding:7px 12px;
+    border:1px solid rgba(207,67,124,.24);border-radius:999px;
+    background:rgba(207,67,124,.07);font-family:var(--mono);font-size:11px;color:var(--pink);
+  }
+  .dot{width:7px;height:7px;border-radius:50%;background:var(--pink);box-shadow:0 0 0 4px rgba(207,67,124,.14);animation:pulse 2.4s ease-in-out infinite}
+  @keyframes pulse{50%{box-shadow:0 0 0 8px rgba(207,67,124,0)}}
+  .nav-label{font-family:var(--mono);font-size:10px;letter-spacing:.18em;color:var(--muted);text-transform:uppercase;margin-bottom:12px}
+  .nav{display:flex;flex-direction:column;gap:2px}
+  .nav a{display:flex;align-items:center;gap:12px;padding:8px 11px;border-radius:7px;font-size:13.5px;color:var(--muted);border-left:2px solid transparent;transition:color .18s var(--ease),background .18s var(--ease),border-color .18s var(--ease)}
+  .nav a span.num{font-family:var(--mono);font-size:10.5px;color:#b7a6b5;min-width:18px}
+  .nav a:hover{color:var(--text);background:rgba(207,67,124,.05)}
+  .nav a.active{color:var(--pink);background:rgba(207,67,124,.085);border-left-color:var(--pink)}
+  .nav a.active span.num{color:var(--pink)}
+  .cmdk-trigger{
+    display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;padding:9px 11px;
+    border:1px solid var(--border);border-radius:7px;background:rgba(255,255,255,.7);
+    font-family:var(--mono);font-size:11px;color:var(--muted);
+    transition:color .18s var(--ease),border-color .18s var(--ease),transform .18s var(--ease);
+  }
+  .cmdk-trigger:hover{border-color:var(--border-hi);color:var(--text);transform:translateY(-1px)}
+  kbd{font-family:var(--mono);font-size:10px;border:1px solid var(--border-hi);border-radius:4px;padding:1px 5px;color:var(--dim);background:#fff}
+  .side-bottom{margin-top:auto;display:flex;flex-direction:column;gap:16px;padding-top:16px}
+  .socials{display:flex;gap:8px;flex-wrap:wrap}
+  .socials a{width:34px;height:34px;display:grid;place-items:center;border:1px solid var(--border);border-radius:7px;color:var(--muted);background:rgba(255,255,255,.75);transition:color .18s var(--ease),border-color .18s var(--ease),transform .18s var(--ease);font-family:var(--mono);font-size:13px}
+  .socials a:hover{color:var(--pink);border-color:rgba(207,67,124,.42);transform:translateY(-2px)}
+  .side-foot{font-family:var(--mono);font-size:10.5px;color:#a496a5;line-height:1.9}
+  .side-foot b{color:var(--dim);font-weight:400}
+
+  main{min-width:0}
+  section{padding:82px clamp(24px,6vw,86px);border-bottom:1px solid var(--border);scroll-margin-top:0}
+  .inner{max-width:960px;margin:0 auto}
+  .sec-head{display:flex;align-items:flex-end;gap:18px;margin-bottom:34px}
+  .sec-index{font-family:var(--mono);font-size:12px;color:var(--pink);opacity:.8;padding-bottom:8px}
+  .sec-kicker{font-family:var(--mono);font-size:11px;letter-spacing:.13em;color:var(--muted);text-transform:uppercase}
+  h2{margin:2px 0 0;font-size:clamp(24px,3vw,32px);font-weight:650;letter-spacing:-.02em}
+  .sec-line{flex:1;height:1px;background:linear-gradient(90deg,var(--border-hi),transparent);margin-bottom:12px}
+  .sec-sub{color:var(--muted);font-size:14px;margin:-18px 0 30px;max-width:660px}
+
+  /* hero */
+  #home{padding-top:clamp(70px,9vw,116px);padding-bottom:80px}
+  .hero-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.02fr);gap:46px;align-items:center}
+  .hello{font-family:var(--mono);font-size:11.5px;color:var(--pink);letter-spacing:.1em;margin-bottom:20px}
+  .hello::before{content:"// ";color:var(--muted)}
+  h1{font-size:clamp(34px,4.9vw,58px);line-height:1.15;letter-spacing:-.045em;margin:0 0 18px;font-weight:700}
+  h1 .accent{color:var(--pink)}
+  .hero-sub{font-size:15.5px;color:var(--dim);max-width:440px;margin:0 0 28px;line-height:1.85}
+  .hero-sub strong{color:var(--text);font-weight:600}
+  .cta{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;padding:11px 18px;border-radius:8px;font-family:var(--mono);font-size:12.5px;border:1px solid var(--border-hi);background:rgba(255,255,255,.85);color:var(--text);transition:transform .2s var(--ease),box-shadow .2s var(--ease),color .2s var(--ease),border-color .2s var(--ease);white-space:nowrap}
+  .btn.primary{background:var(--pink);color:#fff;border-color:var(--pink);font-weight:700;box-shadow:0 8px 20px rgba(207,67,124,.2)}
+  .btn.primary:hover{transform:translateY(-2px);box-shadow:0 12px 28px rgba(207,67,124,.3)}
+  .btn.ghost:hover{color:var(--pink);border-color:var(--pink);transform:translateY(-2px)}
+  .btn-lg{padding:14px 22px;font-size:13.5px}
+  .btn-hint{font-family:var(--mono);font-size:11px;color:var(--muted);margin-top:14px;max-width:480px;line-height:1.9}
+  .btn-hint b{color:var(--leaf);font-weight:400}
+  .stat-bar{display:flex;gap:0;margin-top:34px;border:1px solid var(--border);border-radius:10px;background:rgba(255,255,255,.88);box-shadow:var(--shadow);overflow:hidden;flex-wrap:wrap}
+  .stat{flex:1;min-width:110px;padding:14px 16px;border-right:1px solid var(--border)}
+  .stat:last-child{border-right:0}
+  .stat b{display:block;font-family:var(--mono);font-size:16px;font-weight:700;letter-spacing:-.02em}
+  .stat span{font-family:var(--mono);font-size:10px;color:var(--muted)}
+
+  /* launcher mockup */
+  .mock{border:1px solid var(--border-hi);border-radius:12px;background:#fffdfd;overflow:hidden;box-shadow:0 24px 60px rgba(163,96,131,.2)}
+  .mock-bar{display:flex;align-items:center;gap:7px;padding:11px 14px;border-bottom:1px solid var(--border);background:#fff1f6}
+  .mock-bar i{width:9px;height:9px;border-radius:50%;display:block}
+  .mock-bar i:nth-child(1){background:#e2778a} .mock-bar i:nth-child(2){background:#e8bc63} .mock-bar i:nth-child(3){background:#7fbf8a}
+  .mock-bar span{margin:auto;font-family:var(--mono);font-size:10px;color:var(--muted);padding-right:40px}
+  .mock-body{display:grid;grid-template-columns:46px 1fr;min-height:300px}
+  .mock-rail{display:flex;flex-direction:column;align-items:center;gap:12px;padding:16px 0;border-right:1px solid var(--border);background:var(--panel-2)}
+  .mock-rail span{width:26px;height:26px;border-radius:6px;display:grid;place-items:center;font-size:13px;color:var(--muted)}
+  .mock-rail span.on{background:var(--pink);color:#fff;box-shadow:0 4px 10px rgba(207,67,124,.25)}
+  .mock-main{padding:20px 20px 18px;display:flex;flex-direction:column;gap:12px}
+  .mock-greet{font-size:15px;font-weight:650}
+  .mock-greet small{display:block;font-family:var(--mono);font-size:10px;color:var(--muted);font-weight:400;margin-top:2px}
+  .mock-ver{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-family:var(--mono);font-size:10.5px}
+  .chip{border:1px solid var(--border-hi);border-radius:5px;padding:3px 8px;background:var(--panel-2);color:var(--dim)}
+  .chip.on{border-color:var(--pink);background:rgba(207,67,124,.09);color:var(--pink)}
+  .mock-list{display:flex;flex-direction:column;gap:7px;margin-top:2px}
+  .mock-row{display:flex;align-items:center;gap:9px;padding:8px 10px;border:1px solid var(--border);border-radius:7px;background:#fff;font-family:var(--mono);font-size:10.5px}
+  .mock-row .cube{width:11px;height:11px;border-radius:2px;background:var(--leaf);flex:none}
+  .mock-row .cube.p{background:#e59ab9} .mock-row .cube.b{background:#8fb6d8}
+  .mock-row .state{margin-left:auto;font-size:9.5px;color:var(--leaf)}
+  .mock-row .state.dim{color:var(--muted)}
+  .mock-launch{margin-top:auto}
+  .mock-play{display:block;padding:11px 16px;border-radius:8px;background:var(--pink);color:#fff;font-family:var(--mono);font-size:12.5px;font-weight:700;text-align:center;box-shadow:0 6px 16px rgba(207,67,124,.22)}
+  .mock-status{font-family:var(--mono);font-size:10px;color:var(--muted);margin-top:9px;white-space:pre-wrap}
+  .caret{display:inline-block;width:7px;height:12px;background:var(--pink);vertical-align:-2px;animation:blink 1.05s step-end infinite}
+  @keyframes blink{50%{opacity:0}}
+
+  /* features */
+  .feature-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+  .feature{border:1px solid var(--border);border-radius:var(--radius);background:var(--panel);padding:22px;box-shadow:var(--shadow);transition:transform .22s var(--ease),border-color .22s var(--ease),box-shadow .22s var(--ease)}
+  .feature:hover{transform:translateY(-4px);border-color:var(--border-hi);box-shadow:var(--shadow-hi)}
+  .f-ico{width:36px;height:36px;border-radius:8px;display:grid;place-items:center;font-family:var(--mono);font-size:16px;background:var(--panel-2);border:1px solid var(--border);color:var(--pink);margin-bottom:15px}
+  .feature h3{margin:0 0 8px;font-size:15.5px;font-weight:650}
+  .feature p{margin:0;font-size:13px;color:var(--muted);line-height:1.8}
+
+  /* downloads */
+  .tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:24px}
+  .tab{display:inline-flex;align-items:center;gap:8px;padding:10px 17px;border-radius:8px;border:1px solid var(--border);background:rgba(255,255,255,.86);font-family:var(--mono);font-size:12px;color:var(--muted);transition:color .18s var(--ease),border-color .18s var(--ease),transform .18s var(--ease)}
+  .tab:hover{color:var(--text);border-color:var(--border-hi);transform:translateY(-1px)}
+  .tab.on{color:#fff;background:var(--pink);border-color:var(--pink);font-weight:700;box-shadow:0 6px 16px rgba(207,67,124,.2)}
+  .tab .os{font-size:14px}
+  .platform[hidden]{display:none}
+  .pkg{border:1px solid var(--border);border-radius:var(--radius);background:var(--panel);padding:18px 20px;box-shadow:var(--shadow);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:center}
+  .pkg.rec{border-color:var(--pink);background:linear-gradient(120deg,rgba(255,240,247,.95),#fff)}
+  .pkg-name{font-family:var(--mono);font-size:14px;font-weight:700;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .badge{font-family:var(--mono);font-size:9.5px;font-weight:700;padding:2px 7px;border-radius:4px;background:var(--pink);color:#fff}
+  .pkg-file{font-family:var(--mono);font-size:10.5px;color:var(--muted);word-break:break-all;margin-top:5px}
+  .pkg-meta{font-family:var(--mono);font-size:10.5px;color:var(--dim);margin-top:7px;line-height:1.8}
+  .pkg-actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+  .btn-dl{display:inline-flex;align-items:center;justify-content:center;padding:10px 16px;border-radius:8px;background:var(--pink);color:#fff;font-family:var(--mono);font-size:12px;font-weight:700;white-space:nowrap;transition:transform .18s var(--ease),box-shadow .18s var(--ease)}
+  .btn-dl:hover{transform:translateY(-2px);box-shadow:0 10px 22px rgba(207,67,124,.28)}
+  .btn-mini{padding:10px 13px;border-radius:8px;border:1px solid var(--border-hi);background:#fff;color:var(--dim);font-family:var(--mono);font-size:11px;white-space:nowrap;transition:color .18s,border-color .18s,transform .18s var(--ease)}
+  .btn-mini:hover{color:var(--pink);border-color:var(--pink);transform:translateY(-2px)}
+  .spec-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin-top:18px}
+  .spec{border:1px solid var(--border);border-radius:8px;background:var(--panel);padding:12px 14px;box-shadow:var(--shadow)}
+  .spec .k{font-family:var(--mono);font-size:10px;color:var(--muted);display:block}
+  .spec .v{font-family:var(--mono);font-size:11.5px;color:var(--text);word-break:break-all;display:block;margin-top:3px}
+  .direct{margin-top:14px;font-family:var(--mono);font-size:10.5px;color:var(--muted);word-break:break-all;background:rgba(255,255,255,.7);border:1px dashed var(--border-hi);border-radius:7px;padding:10px 12px}
+  .direct b{color:var(--dim);font-weight:400}
+  .checksum{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:14px;font-family:var(--mono);font-size:10.5px;color:var(--muted)}
+  .checksum code{font-family:var(--mono);font-size:10.5px;color:var(--dim);background:var(--panel-2);border:1px solid var(--border);border-radius:5px;padding:5px 9px;word-break:break-all}
+  .notice{margin-top:20px;font-family:var(--mono);font-size:11px;color:var(--amber);background:rgba(176,120,53,.07);border:1px dashed rgba(176,120,53,.3);border-radius:8px;padding:11px 14px;line-height:1.9}
+  .notice b{color:var(--text)}
+  .future{border:1px dashed var(--border-hi);border-radius:var(--radius);background:rgba(255,255,255,.85);padding:22px;color:var(--dim);font-size:13px;line-height:1.95}
+  .future b{color:var(--text)}
+
+  /* guide */
+  .steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(205px,1fr));gap:12px}
+  .step{border:1px solid var(--border);border-radius:var(--radius);background:var(--panel);padding:18px;box-shadow:var(--shadow)}
+  .step .n{font-family:var(--mono);font-size:10.5px;color:var(--pink);letter-spacing:.1em}
+  .step h4{margin:8px 0 6px;font-size:14px;font-weight:650}
+  .step p{margin:0;font-size:12.5px;color:var(--muted);line-height:1.85}
+  .table-wrap{margin-top:18px;border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;background:var(--panel);box-shadow:var(--shadow)}
+  table{width:100%;border-collapse:collapse}
+  th,td{text-align:left;padding:11px 14px;border-bottom:1px solid var(--border);font-size:12.5px}
+  th{font-family:var(--mono);font-size:10.5px;letter-spacing:.08em;color:var(--muted);background:var(--panel-2);font-weight:400}
+  td:first-child{font-family:var(--mono);font-size:11.5px;color:var(--cyan)}
+  tr:last-child td{border-bottom:0}
+  code{font-family:var(--mono);font-size:.9em;color:var(--cyan);background:rgba(47,127,168,.09);padding:2px 5px;border-radius:4px}
+  .callout{margin-top:18px;border-left:3px solid var(--amber);background:rgba(176,120,53,.07);border-radius:8px;padding:14px 18px;font-size:12.5px;color:var(--dim);line-height:1.95}
+  .callout b{color:var(--text)}
+  .doc-links{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+  .doc-links a{font-family:var(--mono);font-size:11.5px;color:var(--muted);border:1px solid var(--border);border-radius:7px;padding:9px 14px;background:rgba(255,255,255,.8);transition:color .18s,border-color .18s,transform .18s var(--ease)}
+  .doc-links a:hover{color:var(--cyan);border-color:rgba(47,127,168,.45);transform:translateY(-2px)}
+
+  /* changelog */
+  .log{position:relative;padding-left:26px}
+  .log::before{content:"";position:absolute;left:5px;top:8px;bottom:10px;width:1px;background:linear-gradient(var(--pink),var(--border-hi) 45%,transparent)}
+  .log-item{position:relative;padding:0 0 26px 12px}
+  .log-item:last-child{padding-bottom:0}
+  .log-item::before{content:"";position:absolute;left:-25px;top:8px;width:9px;height:9px;border-radius:50%;background:#fff;border:2px solid var(--pink)}
+  .log-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+  .log-ver{font-family:var(--mono);font-size:15px;font-weight:700}
+  .log-date{font-family:var(--mono);font-size:10.5px;color:var(--muted)}
+  .log-item ul{margin:10px 0 0;padding-left:18px;color:var(--dim);font-size:13px;line-height:2}
+  .log-item li::marker{color:var(--pink)}
+
+  /* faq */
+  details{border:1px solid var(--border);border-radius:var(--radius);background:var(--panel);box-shadow:var(--shadow);overflow:hidden;margin-bottom:10px}
+  summary{list-style:none;cursor:pointer;padding:16px 20px;font-size:14px;font-weight:600;display:flex;align-items:center;gap:12px}
+  summary::-webkit-details-marker{display:none}
+  summary::before{content:"+";font-family:var(--mono);color:var(--pink);font-size:16px;width:16px;flex:none}
+  details[open] summary::before{content:"−"}
+  details p{margin:0;padding:0 20px 18px 48px;font-size:13px;color:var(--muted);line-height:1.9;max-width:760px}
+
+  /* credits */
+  .community{border:1px solid var(--border-hi);border-radius:12px;background:linear-gradient(135deg,rgba(255,240,247,.96),rgba(240,248,255,.92));padding:clamp(26px,5vw,40px);box-shadow:var(--shadow)}
+  .community h3{font-size:clamp(20px,2.6vw,26px);font-weight:650;margin:0 0 10px;letter-spacing:-.02em}
+  .community p{color:var(--muted);font-size:13.5px;margin:0 0 22px;line-height:1.9;max-width:720px}
+  .community p b{color:var(--dim)}
+  .community .contact-kicker{font-family:var(--mono);font-size:11px;color:var(--pink);letter-spacing:.14em;margin-bottom:12px}
+  .compliance{margin-bottom:22px;border-left:3px solid var(--pink);background:rgba(255,255,255,.75);border-radius:8px;padding:14px 18px;font-size:12.5px;color:var(--dim);line-height:2}
+  .compliance b{color:var(--text)}
+  .links{display:flex;gap:10px;flex-wrap:wrap}
+  .links a{font-family:var(--mono);font-size:11.5px;color:var(--muted);border:1px solid var(--border);border-radius:7px;padding:9px 14px;background:rgba(255,255,255,.8);transition:color .18s,border-color .18s,transform .18s var(--ease)}
+  .links a:hover{color:var(--cyan);border-color:rgba(47,127,168,.45);transform:translateY(-2px)}
+  .lic{margin-top:22px;font-family:var(--mono);font-size:10.5px;color:var(--muted)}
+
+  footer{padding:26px clamp(24px,6vw,86px) 34px;font-family:var(--mono);font-size:11px;color:#a496a5}
+  .foot-inner{max-width:960px;margin:0 auto;display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap}
+  footer b{color:var(--dim);font-weight:400}
+
+  /* toast + cmdk */
+  .toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,16px);z-index:60;background:var(--pink);color:#fff;font-family:var(--mono);font-size:12px;font-weight:700;padding:11px 18px;border-radius:8px;opacity:0;pointer-events:none;transition:opacity .25s var(--ease),transform .25s var(--ease);box-shadow:0 12px 30px rgba(163,96,131,.3);max-width:calc(100vw - 32px);text-align:center}
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+  .cmdk[hidden]{display:none}
+  .cmdk{position:fixed;inset:0;z-index:80;display:flex;align-items:flex-start;justify-content:center;padding-top:min(18vh,150px)}
+  .cmdk-backdrop{position:absolute;inset:0;background:rgba(90,56,78,.28)}
+  .cmdk-panel{position:relative;width:min(560px,calc(100vw - 32px));border:1px solid var(--border-hi);border-radius:12px;background:#fffdfd;box-shadow:0 26px 70px rgba(120,70,100,.24);overflow:hidden}
+  .cmdk-input-row{display:flex;align-items:center;gap:12px;padding:15px 18px;border-bottom:1px solid var(--border)}
+  .cmdk-input-row span{color:var(--pink);font-family:var(--mono);font-size:18px}
+  .cmdk-input-row input{flex:1;background:none;border:0;outline:0;color:var(--text);font-family:var(--mono);font-size:13.5px}
+  .cmdk-input-row input::placeholder{color:#b7a6b5}
+  #cmdkList{list-style:none;margin:0;padding:8px;max-height:320px;overflow:auto}
+  #cmdkList li{padding:10px 12px;border-radius:7px;display:flex;align-items:center;gap:12px;font-family:var(--mono);font-size:12.5px;color:var(--dim);cursor:pointer}
+  #cmdkList li .cmd-key{color:var(--pink);font-size:11px;width:88px;flex:none}
+  #cmdkList li .cmd-hint{margin-left:auto;color:#b7a6b5;font-size:10.5px}
+  #cmdkList li.sel{background:var(--panel-2);color:var(--text)}
+  .cmdk-empty{padding:22px;text-align:center;font-family:var(--mono);font-size:12px;color:var(--muted)}
+  .cmdk-foot{padding:10px 18px;border-top:1px solid var(--border);font-family:var(--mono);font-size:10.5px;color:#a496a5}
+
+  .mobile-bar{display:none}
+  .reveal{opacity:0;transform:translateY(14px);transition:opacity .55s var(--ease),transform .55s var(--ease)}
+  .reveal.in{opacity:1;transform:none}
+  @media (prefers-reduced-motion:reduce){
+    html{scroll-behavior:auto}
+    *,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}
+    .reveal{opacity:1;transform:none}
+  }
+  @media (max-width:1050px){.hero-grid{grid-template-columns:1fr;gap:36px}}
+  @media (max-width:820px){
+    .layout{display:block}
+    .mobile-bar{display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:40;padding:12px 18px;border-bottom:1px solid var(--border);background:rgba(255,250,252,.96)}
+    .mobile-bar .brand-mark{width:30px;height:30px;font-size:12px;border-radius:7px}
+    .mobile-bar .brand-name{font-size:13px}
+    .mobile-bar .spacer{flex:1}
+    .icon-btn{width:34px;height:34px;border:1px solid var(--border);border-radius:7px;display:grid;place-items:center;font-family:var(--mono);font-size:13px;color:var(--dim);background:#fff}
+    .sidebar{position:fixed;inset:0 auto 0 0;width:270px;height:100dvh;z-index:70;transform:translateX(-102%);transition:transform .25s var(--ease);background:#fff9fc;border-right:1px solid var(--border-hi);overflow-y:auto}
+    .sidebar.open{transform:none}
+    .drawer-bg{position:fixed;inset:0;z-index:65;background:rgba(90,56,78,.28);opacity:0;pointer-events:none;transition:opacity .25s}
+    .drawer-bg.show{opacity:1;pointer-events:auto}
+    section{padding:60px 22px;scroll-margin-top:58px}
+    #home{padding-top:52px}
+    .pkg{grid-template-columns:1fr}
+    .pkg-actions{justify-content:flex-start}
+    .sec-head{margin-bottom:26px}
+    .mock-body{min-height:0}
+  }
+  @media (max-width:430px){
+    .sec-index{display:none}
+    .stat{min-width:50%;border-bottom:1px solid var(--border)}
+    .mock-main{padding:16px 14px}
+    .tabs{gap:6px}
+    .tab{padding:9px 12px}
+    th,td{padding:9px 10px;font-size:11.5px}
+  }
+</style>
+</head>
+<body>
+<div id="lcGate" style="display:none">
+  <div class="lc-gate-card">
+    <div class="lc-gate-kicker">LITECRAFT · 访问验证</div>
+    <h2>创作人：韦祖晖</h2>
+    <p class="lc-gate-desc">请输入访问密码后进入下载页</p>
+    <input id="lcGatePwd" type="password" inputmode="numeric" autocomplete="off" maxlength="12" placeholder="请输入密码" aria-label="访问密码">
+    <button id="lcGateBtn" type="button">进入下载页</button>
+    <p id="lcGateErr" role="alert"></p>
+  </div>
+</div>
+<style>
+#lcGate{position:fixed;inset:0;z-index:999999;display:flex;align-items:center;justify-content:center;background:linear-gradient(160deg,#17101f 0%,#24162b 55%,#120d17 100%);padding:24px;}
+#lcGate .lc-gate-card{width:min(420px,100%);background:rgba(255,255,255,.055);border:1px solid rgba(255,255,255,.14);border-radius:20px;padding:38px 34px 30px;text-align:center;box-shadow:0 30px 80px rgba(0,0,0,.45);color:#f4ecf6;font-family:var(--mono,monospace);}
+#lcGate .lc-gate-kicker{font-size:11px;letter-spacing:.24em;color:#c9a7d6;margin-bottom:18px;}
+#lcGate h2{font-family:inherit;font-size:24px;font-weight:600;margin:0 0 10px;letter-spacing:.02em;color:#fff;}
+#lcGate .lc-gate-desc{font-size:13px;line-height:1.7;color:#b9a8c2;margin:0 0 22px;}
+#lcGate input{width:100%;box-sizing:border-box;padding:13px 16px;border-radius:12px;border:1px solid rgba(255,255,255,.18);background:rgba(0,0,0,.28);color:#fff;font-size:16px;text-align:center;letter-spacing:.2em;outline:none;}
+#lcGate input:focus{border-color:#c58ad8;box-shadow:0 0 0 3px rgba(197,138,216,.18);}
+#lcGate button{width:100%;margin-top:14px;padding:13px 16px;border:0;border-radius:12px;background:linear-gradient(135deg,#b06ad0,#7f4aa8);color:#fff;font-size:15px;font-weight:600;cursor:pointer;letter-spacing:.06em;}
+#lcGate button:active{transform:translateY(1px);}
+#lcGateErr{min-height:20px;margin:12px 0 0;font-size:12px;color:#ff9b9b;}
+</style>
+<script>
+(function(){
+  var PASS='440891';
+  var gate=document.getElementById('lcGate');
+  var input=document.getElementById('lcGatePwd');
+  var btn=document.getElementById('lcGateBtn');
+  var err=document.getElementById('lcGateErr');
+  if(!gate||!input||!btn) return;
+  try{ if(localStorage.getItem('lc_dl_gate')==='1'){ return; } }catch(e){}
+  gate.style.display='flex';
+  document.documentElement.style.overflow='hidden';
+  function unlock(){
+    if(input.value.trim()===PASS){
+      try{ localStorage.setItem('lc_dl_gate','1'); }catch(e){}
+      gate.style.display='none';
+      document.documentElement.style.overflow='';
+      return;
+    }
+    err.textContent='密码不对，请重试';
+    input.value='';
+    input.focus();
+  }
+  btn.addEventListener('click',unlock);
+  input.addEventListener('keydown',function(e){ if(e.key==='Enter') unlock(); });
+  setTimeout(function(){ input.focus(); },50);
+})();
+</script>
+<canvas id="mc-scene" aria-hidden="true"></canvas>
+<div class="scene-veil" id="sceneVeil" aria-hidden="true"></div>
+
+<div class="mobile-bar">
+  <div class="brand-mark">L</div>
+  <div><div class="brand-name">LiteCraft</div><div class="brand-handle">轻量启动器 · v1.3.0</div></div>
+  <div class="spacer"></div>
+  <button class="icon-btn" id="cmdkMobile" aria-label="打开快捷导航">/</button>
+  <button class="icon-btn" id="menuBtn" aria-label="打开菜单" aria-expanded="false">☰</button>
+</div>
+<div class="drawer-bg" id="drawerBg"></div>
+
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <div class="brand-mark">L</div>
+      <div><div class="brand-name">LiteCraft</div><div class="brand-handle">轻量 Minecraft 启动器</div></div>
+    </div>
+    <div class="status"><span class="dot"></span> v1.3.0 · Windows 便携版</div>
+    <div>
+      <div class="nav-label">// navigation</div>
+      <nav class="nav" id="nav">
+        <a href="#home"><span class="num">01</span>首页</a>
+        <a href="#features"><span class="num">02</span>功能</a>
+        <a href="#downloads"><span class="num">03</span>下载与校验</a>
+        <a href="#guide"><span class="num">04</span>使用说明</a>
+        <a href="#changelog"><span class="num">05</span>更新日志</a>
+        <a href="#faq"><span class="num">06</span>常见问题</a>
+        <a href="#credits"><span class="num">07</span>许可与来源</a>
+      </nav>
+    </div>
+    <button class="cmdk-trigger" id="cmdkBtn"><span>⌕ 快捷导航</span><kbd>Ctrl K</kbd></button>
+    <button class="cmdk-trigger" id="sceneToggle" title="切换光线，也可按 S 键"><span id="sceneToggleLabel">◐ 自动日光</span><kbd>S</kbd></button>
+    <div class="side-bottom">
+      <div class="socials">
+        <a href="docs/guide.html" target="_blank" rel="noopener" aria-label="图文使用说明">D</a>
+        <a href="docs/README.txt" target="_blank" rel="noopener" aria-label="快速开始">R</a>
+        <a href="docs/licenses.txt" target="_blank" rel="noopener" aria-label="第三方组件与许可">L</a>
+        <a href="docs/guide.md" target="_blank" rel="noopener" aria-label="纯文本说明">M</a>
+        <a href="docs/emulator-guide.html" target="_blank" rel="noopener" aria-label="模拟器测试说明">E</a>
+      </div>
+      <div class="side-foot">
+        <div>本地时间 <b id="sideClock">--:--:--</b></div>
+        <div>零第三方依赖 · 不联网上报</div>
+        <div>build <b>2026-11-29</b> · 355 files</div>
+      </div>
+    </div>
+  </aside>
+
+  <main>
+    <!-- HERO -->
+    <section id="home">
+      <div class="inner">
+        <div class="hero-grid">
+          <div>
+            <div class="hello">PORTABLE · ZERO INSTALL · MINECRAFT LAUNCHER</div>
+            <h1>轻量的方块世界，<br><span class="accent">解压即用</span>。</h1>
+            <p class="hero-sub">LiteCraft 是一个<strong>纯本地运行</strong>的 Minecraft 下载与启动器：PCL2 风格的界面，内置 Node.js 22 与 Eclipse Temurin JRE 21——不用装 Node、不用装 Java、不写注册表。<strong>v1.3.0</strong> 补齐了 BMCLAPI 全链路镜像回退、全屏启动与按版本独立参数，并把手机端「一键下载 → 自动启动」与运行环境自检做稳。</p>
+            <div class="cta">
+              <a class="btn primary btn-lg" id="mainDl" href="https://ghfast.top/https://github.com/weizuhui/litecraft/releases/download/v1.3.0/LiteCraft-Portable.zip" download="LiteCraft-Portable.zip">↓ 下载 Windows 便携版 · v1.3.0</a>
+              <a class="btn ghost btn-lg" href="https://ghfast.top/https://github.com/weizuhui/litecraft/releases/download/v1.3.0/LiteCraft-Android.apk" download="LiteCraft-Android.apk">📱 安卓 App（内置 JRE）</a>
+              <a class="btn ghost btn-lg" href="#guide">使用说明 ↗</a>
+            </div>
+            <div class="btn-hint"><b>●</b> 78.5 MB · Windows 10/11 x64 · 内置 JRE 21 · 包内不含游戏本体（首次需联网下载版本）</div>
+            <div class="stat-bar">
+              <div class="stat"><b>v1.3.0</b><span>当前版本</span></div>
+              <div class="stat"><b>78.5 MB</b><span>压缩包</span></div>
+              <div class="stat"><b>352</b><span>文件数</span></div>
+              <div class="stat"><b>JRE 21</b><span>已内置</span></div>
+              <div class="stat"><b>2026-11-12</b><span>构建日期</span></div>
+            </div>
+          </div>
+
+          <div class="mock" aria-label="LiteCraft 界面示意">
+            <div class="mock-bar"><i></i><i></i><i></i><span>LiteCraft — 127.0.0.1:17890</span></div>
+            <div class="mock-body">
+              <div class="mock-rail"><span class="on">⌂</span><span>⇩</span><span>⬡</span><span>❖</span><span>⚙</span></div>
+              <div class="mock-main">
+                <div class="mock-greet">下载游戏 / 版本列表<small>版本清单来自 Mojang 官方，可切 BMCLAPI 国内镜像</small></div>
+                <div class="mock-ver"><span class="chip on">● 正式版</span><span class="chip">快照</span><span class="chip">远古版</span><span class="chip">SHA1 校验</span></div>
+                <div class="mock-list">
+                  <div class="mock-row"><span class="cube"></span>1.21.1 · Java 21 已内置<span class="state">● 已就绪</span></div>
+                  <div class="mock-row"><span class="cube p"></span>1.20.4 · Java 17<span class="state dim">首次启动自动下载</span></div>
+                  <div class="mock-row"><span class="cube b"></span>26w45a · 最新快照<span class="state dim">未下载</span></div>
+                </div>
+                <div class="mock-launch"><div class="mock-play">▶ 启动游戏 1.21.1</div></div>
+                <div class="mock-status">&gt; <span id="typeLine" data-text="Modrinth 模组 / 整合包 · 依赖自动补齐 · 日志实时回传 · 一切就绪">Modrinth 模组 / 整合包 · 依赖自动补齐 · 日志实时回传 · 一切就绪</span><span class="caret" id="caret"></span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FEATURES -->
+    <section id="features">
+      <div class="inner">
+        <div class="sec-head reveal"><div class="sec-index">01</div><div><div class="sec-kicker">// ls features/</div><h2>一个 Node 进程，把事情都办了</h2></div><div class="sec-line"></div></div>
+        <div class="feature-grid">
+          <div class="feature reveal"><div class="f-ico">⇩</div><h3>版本下载</h3><p>Mojang 官方版本清单（正式 / 快照 / 远古）+ 搜索；可切 BMCLAPI 国内镜像，失败自动回退官方；并发下载、逐文件 SHA1 校验、已完整文件跳过、实时速度与剩余时间、可取消。</p></div>
+          <div class="feature reveal"><div class="f-ico">▶</div><h3>启动游戏</h3><p>自动解析新旧版本 arguments.jvm / game 模板并按平台过滤 rules，拼接 classpath、处理 natives，拉起 Java 进程并实时回传日志，覆盖 1.12.2 到 26.x 的参数差异。</p></div>
+          <div class="feature reveal"><div class="f-ico">⌘</div><h3>Java 自动安装</h3><p>读取 javaVersion.majorVersion 自动匹配所需版本，缺哪个下载哪个（清华 Adoptium 镜像，失败回退官方），装完自动接着启动游戏。</p></div>
+          <div class="feature reveal"><div class="f-ico">▦</div><h3>版本与模组管理</h3><p>已安装版本切换 / 删除、版本隔离互不干扰，本地 mods 的启用、禁用与删除都在界面里完成。</p></div>
+          <div class="feature reveal"><div class="f-ico">⚙</div><h3>设置齐全</h3><p>内存、JVM 参数、窗口尺寸、游戏目录、Java 路径、下载并发、下载源、浅色 / 深色主题，全部在设置页里调整。</p></div>
+          <div class="feature reveal"><div class="f-ico">⌨</div><h3>无 Java 兜底</h3><p>环境不完整时也能复制完整启动命令，或导出 .bat + .ps1 独立启动脚本，方便排查与手动启动。</p></div>
+          <div class="feature reveal"><div class="f-ico">❖</div><h3>资源下载 · Modrinth</h3><p>接入 Modrinth 公开 API，按 MC 版本与加载器搜索模组；自动带上必需依赖（如 Fabric API），并发下载并校验 SHA1 / SHA512，文件直接进所选版本的 mods 文件夹。</p></div>
+          <div class="feature reveal"><div class="f-ico">▣</div><h3>整合包一键安装</h3><p>解析 .mrpack，自动装好全部模组、配置覆盖与所需游戏本体，在 versions\pack-xxx 创建独立实例；Fabric / Quilt 自动装配加载器，Forge / NeoForge 按实例内提示补装。</p></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- DOWNLOADS -->
+    <section id="downloads">
+      <div class="inner">
+        <div class="sec-head reveal"><div class="sec-index">02</div><div><div class="sec-kicker">// ./download.sh</div><h2>下载与校验</h2></div><div class="sec-line"></div></div>
+        <p class="sec-sub reveal">当前提供 Windows 绿色便携整合包 v1.3.0 与 Android 手机版 APK（内置 JRE）。下面的校验值来自最新版安装包，下载后建议核对。</p>
+
+        <div class="tabs reveal" id="platformTabs">
+          <button class="tab on" data-platform="windows"><span class="os">⊞</span> Windows 便携版</button>
+          <button class="tab" data-platform="android"><span class="os">📱</span> Android 手机版</button>
+          <button class="tab" data-platform="mac"><span class="os">●</span> macOS</button>
+          <button class="tab" data-platform="linux"><span class="os">&gt;_</span> Linux</button>
+        </div>
+
+        <div class="platform" id="panel-windows">
+          <div class="pkg rec reveal">
+            <div>
+              <div class="pkg-name">LiteCraft-Portable.zip <span class="badge">当前版本 · 支持正版登录</span></div>
+              <div class="pkg-file">downloads/LiteCraft-Portable.zip · 80.1 MB · 425 个文件 · 解压后约 228 MiB</div>
+              <div class="pkg-meta">内置 Node.js 22.22.2 + Eclipse Temurin JRE 21.0.13 · 无需安装、不写注册表 · 含 Modrinth 资源下载与整合包模块 · 随附 README、图文 / 纯文本说明与第三方许可清单</div>
+            </div>
+            <div class="pkg-actions">
+              <a class="btn-dl" href="https://ghfast.top/https://github.com/weizuhui/litecraft/releases/download/v1.3.0/LiteCraft-Portable.zip" download="LiteCraft-Portable.zip">↓ 下载 ZIP</a>
+              <button class="btn-mini" id="copyLink">⧉ 复制直链</button>
+            </div>
+          </div>
+
+          <div class="spec-grid reveal">
+            <div class="spec"><span class="k">VERSION</span><span class="v">v1.3.0</span></div>
+            <div class="spec"><span class="k">SIZE</span><span class="v">83,968,492 字节 / 80.1 MB</span></div>
+            <div class="spec"><span class="k">BUILT</span><span class="v">2026-11-29 07:44 (UTC+8)</span></div>
+            <div class="spec"><span class="k">ENTRIES</span><span class="v">425 files</span></div>
+          </div>
+
+          <div class="checksum reveal"><span>SHA-256</span><code id="sha">37a0fb0429509174fd2ad69fa52a90e6017f9178525b352c6c08a3ad6f90244f</code><button class="btn-mini" id="copySha">⧉ 复制</button></div>
+          <div class="direct reveal" id="directLink"><b>本地直链：</b> <span id="directUrl"></span></div>
+          <div class="notice"><b>这一版新增：</b>下载源现在连版本 JSON、资源索引、依赖库都有 BMCLAPI 备选；设置页可设窗口宽高或「全屏启动」；导出独立脚本后可直接打开所在文件夹；重复点下载会被拦下。账户卡片仍支持<b>离线登录</b>与<b>正版登录</b>（电脑端走系统浏览器 + 粘贴回调链接）。</div>
+          <div class="notice"><b>注意：</b>本包不含游戏本体。首次使用请在启动器里点「下载游戏」选择版本，由启动器从 Mojang 官方服务器下载客户端与资源（需要联网，几百 MB）。离线账户仅适用于单机与局域网，进正版验证服务器需要用正版登录。</div>
+        </div>
+
+        <div class="platform" id="panel-mac" hidden>
+          <div class="future reveal"><b>当前仅提供 Windows 便携整合包。</b><br>包内附带的 <code>bin\node.exe</code> 与 <code>runtime\java\21\</code> 都是 Windows 二进制，macOS 上无法直接运行。LiteCraft 后端是 Node、前端是原生 HTML/CSS/JS，本身不依赖 Windows 专属 API；如需在 macOS 使用，需要自行用源码搭配对应平台的 Node 与 JRE，并改写 .bat 桌面入口脚本。官方尚未构建 macOS 版本。</div>
+        </div>
+        <div class="platform" id="panel-linux" hidden>
+          <div class="future reveal"><b>当前仅提供 Windows 便携整合包。</b><br>同上：Windows 版 Node 与 JRE 二进制无法直接在 Linux 运行。程序逻辑与前端界面是平台无关的，但便携包里的 .bat 脚本需要改写为 shell 脚本。官方尚未构建 Linux 版本。</div>
+        </div>
+
+        <div class="platform" id="panel-android" hidden>
+          <div class="pkg rec reveal">
+            <div>
+              <div class="pkg-name">LiteCraft-Android.apk <span class="badge">当前版本 · 支持正版登录</span></div>
+              <div class="pkg-file">downloads/LiteCraft-Android.apk · 156 MB（149.3 MiB）· Android 5.0+（推荐 8.0+）</div>
+              <div class="pkg-meta">界面全归 LiteCraft，内核藏在后台：选版本 → 点「下载」→ 点「启动」，<b>直接进游戏画面</b>。下载时有<b>可收起的进度浮窗</b>——写明走到第几步（确认文件清单 / 下载游戏文件 / 解压运行环境），带百分比圆环、速度与剩余时间，点 ✕ 收到右侧边缘变成小圆环。账号支持<b>离线名字</b>与<b>微软正版</b>（App 内直接弹官方登录页，不用复制任何东西）。<!-- AUTOPILOT:NOTES:START --><b>这一版（10000017）：手机端「更难启动」的几处根因集中修： ① 版本清单不再只连官方：官方超时自动切 BMCLAPI 镜像，并缓存 12 小时， 弱网/断网也能看到并启动已装版本；清单失败给「重试」按钮。 ② 旧 WebView（Chrome&lt;103）缺 AbortSignal.timeout 会让所有联网直接失败， 改成手动超时，老机型也能加载清单。 ③ 版本列表里未安装的版本直接是「下载」，点一下即下；点了启动但没下完时 下载完成会自动启动，不用再点第二…</b> 内置 Java 运行时（5 套架构）与 LWJGL，不需要电脑、不需要另装 Java。版本号 10000017（litecraft-1.3.0），可直接覆盖旧版安装。<!-- AUTOPILOT:NOTES:END --></div>
+            </div>
+            <div class="pkg-actions">
+              <a class="btn-dl" id="apkDl" href="https://ghfast.top/https://github.com/weizuhui/litecraft/releases/download/v1.3.0/LiteCraft-Android.apk" download="LiteCraft-Android.apk">↓ 下载 APK</a>
+            </div>
+          </div>
+
+          <div class="spec-grid reveal">
+            <div class="spec"><span class="k">SIZE</span><span class="v">156,528,740 字节 / 149.3 MiB</span></div>
+            <div class="spec"><span class="k">MIN SDK</span><span class="v">Android 5.0 (API 21)</span></div>
+            <div class="spec"><span class="k">JRE</span><span class="v">内置 · 5 种架构</span></div>
+            <div class="spec"><span class="k">LICENSE</span><span class="v">LGPL-3.0</span></div>
+          </div>
+
+          <div class="checksum reveal"><span>SHA-256</span><code id="apkSha">1d4cb7872f17267d49aea6f694f7560889842bbe96c33b03980b5dfd14c3b818</code><button class="btn-mini" id="copyApkSha">⧉ 复制</button></div>
+
+          <div class="notice"><b>安装：</b>先传到手机（微信文件传输 / 数据线 / 网盘均可）→ 点开安装，允许「未知来源应用」。版本号 10000017，可直接覆盖之前装的 LiteCraft，不用先卸载。打开就是 LiteCraft 界面，<b>三步开玩</b>：① 底部「下载游戏」挑一个版本（默认优先 1.20.1，对老 GPU 更友好），点右侧「下载」，右下角弹出进度浮窗，写明走到第几步 + 百分比 + 速度 + 剩余时间，点 ✕ 可收到屏幕右侧变成小圆环；② 下载完成会自动启动（也可以点底部右侧「启动」）；首次启动要解压内置 JRE，等 1–3 分钟，浮窗会显示进度，不再是黑屏干等；③ 默认离线玩家名 Player，想改名或正版登录去设置页「账户」。</div>
+          <div class="notice"><b>没有安卓手机？</b>可以用安卓模拟器在电脑上测：MuMu 12 / LDPlayer 9 / BlueStacks 5 等 64 位 x86_64 模拟器都能装（包内自带 x86_64 原生库与 JRE）。安装、设置与测试清单见 <a href="docs/emulator-guide.html" target="_blank" rel="noopener">《模拟器测试说明》↗</a>；26.x 需要 Vulkan 1.2，模拟器基本不支持，请用 1.20.1 测。</div>
+          <div class="notice"><b>第一次下载为什么久（不是卡住）：</b>一个 1.20.1 要拉客户端主文件 25 MB + 80 多个库约 60 MB + 三千多个资源文件约 250 MB，合计 300 MB 上下、四千多次请求，引擎固定 4 线程，网速够也要排队几分钟。如果长时间卡在某个百分比，在下载页点「<b>国内加速</b>」再按一次下载即可换源重下；官方源通常更快，所以默认没开加速。</div>
+          <div class="notice"><b>兼容性（真机验证过）：</b>已在 HUAWEI STK-AL00（Android 10 / Mali-G51）上实测下载并启动 <b>1.20.1</b>。推荐玩 1.20.1 / 1.21.1；<b>MC 26.x 改用 renderpearl 渲染，需要 Vulkan 1.2</b>，老 GPU（只有 Vulkan 1.0）两个渲染后端都进不去，列表里会标「需 Vulkan 1.2」，别在这类机型上选它。App 内置多架构 Java 运行时；个别版本需要更高的 Java 时由引擎在下载阶段补装，启动报 Java 版本相关错误时先用 1.20.1 试一次。下载完的版本现在会出现在首页「已安装版本」、底部「版本管理」和下载页「已安装」分类里，点「▶ 启动」即可开玩。若仍启动失败，「上次启动的报错」弹窗会带上完整堆栈并可一键复制，反馈时把它发来最省事。</div>
+          <div class="notice"><b>账号：</b>设置页顶部「账户」卡片 → 右上角「登录 / 切换」，两个标签：<b>离线登录</b>（3–16 位字母/数字/下划线，可玩单机、装模组、开存档，但进不了正版验证服务器）与<b>正版登录</b>（微软账号，App 内直接弹官方登录页、含两步验证，成功后卡片显示绿色「正版」）。凭据约 24 小时过期，重新登录一次即可；只支持自己购买的账号，不做任何绕过验证的事。另：<b>仍然仅安卓</b>，iOS 装不了。</div>
+          <div class="notice"><b>说明：</b>APK 内不含任何 Minecraft 游戏文件，游戏本体由 App 联网自行下载。桌面名、启动画面、崩溃提示、后台服务名均已换成 LiteCraft；包名仍是上游内核 <code>org.angelauramc.amethyst</code>（刻意不改，改了会牵连原生库加载与升级路径），引擎内部少数日志/菜单仍有 Amethyst 字样，属 LGPL-3.0 要求的署名。源码：<a href="https://github.com/AngelAuraMC/Amethyst-Android" target="_blank" rel="noopener">Amethyst-Android ↗</a>　·　<a href="docs/mobile-readme.txt" target="_blank" rel="noopener">手机版完整说明（纯文本）↗</a></div>
+
+          <div class="pkg reveal" style="margin-top:14px">
+            <div>
+              <div class="pkg-name">网页版 · 选版本做整合包 <span class="badge">免安装</span></div>
+              <div class="pkg-file">mobile/ · 纯网页应用 · 约 200 KB</div>
+              <div class="pkg-meta">不跑游戏：在手机上挑版本 + 模组，一键导出标准 .mrpack 整合包，交给支持 mrpack 的启动器导入。可「添加到主屏幕」当 App 用，数据来自 Mojang / Modrinth 官方接口，零后端。</div>
+            </div>
+            <div class="pkg-actions">
+              <a class="btn-dl" id="mobileOpen" href="mobile/" target="_blank" rel="noopener">打开网页版 →</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- GUIDE -->
+    <section id="guide">
+      <div class="inner">
+        <div class="sec-head reveal"><div class="sec-index">03</div><div><div class="sec-kicker">// cat README.txt</div><h2>三步开始</h2></div><div class="sec-line"></div></div>
+        <div class="steps">
+          <div class="step reveal"><div class="n">STEP 01</div><h4>解压整个文件夹</h4><p>放到你喜欢的位置，建议用户目录（如 <code>D:\Games\LiteCraft-Portable</code>）。不要放进 <code>C:\Program Files</code> 这类需要管理员权限的目录。</p></div>
+          <div class="step reveal"><div class="n">STEP 02</div><h4>双击「安装到桌面.bat」</h4><p>会生成桌面快捷方式（草方块图标）和备用入口 <code>LiteCraft.cmd</code>，看到 Done 即完成。不想装图标？直接双击「直接启动.bat」。</p></div>
+          <div class="step reveal"><div class="n">STEP 03</div><h4>双击「LiteCraft 启动器」</h4><p>打开一个没有地址栏、没有标签栏的独立窗口；首次启动会自动拉起本地服务，稍等几秒即可。启动时会播放约 3 秒的动态草方块启动画面，点击画面或按 <code>Esc</code> 可跳过（想随时预览可访问 <code>http://127.0.0.1:17890/?splash=1</code>）。</p></div>
+        </div>
+
+        <div class="table-wrap reveal">
+          <table>
+            <thead><tr><th>包内位置</th><th>说明</th></tr></thead>
+            <tbody>
+              <tr><td>LiteCraft\bin\node.exe</td><td>内置 Node.js 22.22.2，电脑上不必装 Node</td></tr>
+              <tr><td>LiteCraft\runtime\java\21\</td><td>内置 Eclipse Temurin JRE 21.0.13，绿色解压、不写注册表</td></tr>
+              <tr><td>LiteCraft\server.js / lib\</td><td>后端：版本下载、Java 安装、启动命令、模组、配置、SSE 推送</td></tr>
+              <tr><td>LiteCraft\public\</td><td>前端界面（原生 HTML/CSS/JS）</td></tr>
+              <tr><td>config.json / cache\</td><td>个人设置与日志，首次运行时自动生成（包内不含）</td></tr>
+              <tr><td>安装到桌面.bat / 直接启动.bat / 卸载桌面入口.bat</td><td>生成草方块图标入口 / 不装图标直接运行 / 只清理桌面入口，不删除程序文件</td></tr>
+              <tr><td>LiteCraft\lib\modrinth.js / modpack.js</td><td>新增：Modrinth 检索、模组依赖解析、.mrpack 整合包安装与实例隔离</td></tr>
+              <tr><td>LiteCraft\public\splash.css / splash.js</td><td>新增：动态草方块启动画面（约 3 秒，可跳过）</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="table-wrap reveal">
+          <table>
+            <thead><tr><th>Minecraft 版本</th><th>需要的 Java</th><th>本包状态</th></tr></thead>
+            <tbody>
+              <tr><td>1.16.5 及以下</td><td>Java 8</td><td>首次启动时自动下载</td></tr>
+              <tr><td>1.17</td><td>Java 16</td><td>首次启动时自动下载</td></tr>
+              <tr><td>1.18 ~ 1.20</td><td>Java 17</td><td>首次启动时自动下载</td></tr>
+              <tr><td>1.21 ~ 1.21.x</td><td>Java 21</td><td>已内置，开箱即用</td></tr>
+              <tr><td>26.x 等更新版本</td><td>Java 25+</td><td>首次启动时自动下载</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="callout reveal"><b>几个容易踩的点：</b>启动后会有一个最小化的「LiteCraft Service」控制台窗口，那是后台服务本体，不要关闭，关掉就等于退出服务；把整个文件夹搬到别处后，重新运行一次「安装到桌面.bat」即可；自动下载的 JRE 来自清华 Adoptium 镜像（失败回退官方源），解压到 <code>runtime\java\&lt;版本&gt;</code>。</div>
+
+        <div class="doc-links reveal">
+          <a href="docs/guide.html" target="_blank" rel="noopener">图文使用说明（HTML）↗</a>
+          <a href="docs/guide.md" target="_blank" rel="noopener">纯文本说明（Markdown）↗</a>
+          <a href="docs/README.txt" target="_blank" rel="noopener">README 快速开始 ↗</a>
+          <a href="docs/licenses.txt" target="_blank" rel="noopener">第三方组件与许可 ↗</a>
+          <a href="docs/emulator-guide.html" target="_blank" rel="noopener">模拟器测试说明（安卓模拟器）↗</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- CHANGELOG -->
+    <section id="changelog">
+      <div class="inner">
+        <div class="sec-head reveal"><div class="sec-index">04</div><div><div class="sec-kicker">// git log --oneline</div><h2>更新日志</h2></div><div class="sec-line"></div></div>
+        <div class="log">
+          <div class="log-item reveal">
+            <div class="log-head"><span class="log-ver">v1.3.0</span><span class="chip on">当前版本</span><span class="log-date">2026-11-29</span></div>
+            <ul>
+              <li>手机端集中修「难启动」：版本清单官方失败自动切 BMCLAPI 镜像并缓存 12 小时；旧 WebView 缺少 <code>AbortSignal.timeout</code> 导致联网全灭的问题改为手动超时</li>
+              <li>手机端版本列表未安装版本直接「下载」，点一下即下；先点启动时，下载完成会自动进游戏</li>
+              <li>手机端新增「检查运行环境 / 重新解压运行环境」，缺 LWJGL 或原生库导致闪退可一键修复；下载前检查剩余空间</li>
+              <li>电脑端：资源索引 / 版本 JSON 也有 BMCLAPI 备选；重复点下载会被拦下；窗口宽高与「全屏启动」真正生效；导出脚本后可打开所在文件夹</li>
+              <li>版本号统一 1.3.0（APK 10000017），签名不变，可直接覆盖安装</li>
+            </ul>
+          </div>
+          <div class="log-item reveal">
+            <div class="log-head"><span class="log-ver">v1.1.0</span><span class="chip">历史版本</span><span class="log-date">2026-11-12</span></div>
+            <ul>
+              <li>新增「资源下载」：接入 Modrinth 公开 API，按 MC 版本 / 加载器搜索模组，自动补齐必需依赖，逐文件校验 SHA1 / SHA512</li>
+              <li>新增整合包安装：解析 .mrpack，自动下载全部模组、配置覆盖与所需游戏本体，创建独立实例；Fabric / Quilt 加载器自动装配</li>
+              <li>新增动态草方块启动画面：约 3 秒，方块弹入、像素粒子、顶面高光与进度条，点击或按 Esc 可跳过</li>
+              <li>桌面入口工具完善（安装 / 直接启动 / 卸载），图文与纯文本说明同步补充模组、整合包章节</li>
+            </ul>
+          </div>
+          <div class="log-item reveal">
+            <div class="log-head"><span class="log-ver">v1.0.0</span><span class="log-date">2026-11-11</span></div>
+            <ul>
+              <li>首个绿色整合包：程序 + Node.js 22.22.2 + Eclipse Temurin JRE 21.0.13，解压即用</li>
+              <li>版本下载支持官方清单 / BMCLAPI 镜像自动回退、并发下载与逐文件 SHA1 校验</li>
+              <li>启动参数覆盖 1.12.2 到 26.x 的新旧版本差异，Java 按版本自动匹配与安装</li>
+              <li>提供桌面入口安装、直接启动与卸载脚本，附图文 / 纯文本使用说明</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section id="faq">
+      <div class="inner">
+        <div class="sec-head reveal"><div class="sec-index">05</div><div><div class="sec-kicker">// man litecraft</div><h2>常见问题</h2></div><div class="sec-line"></div></div>
+        <div class="reveal">
+          <details><summary>需要自己装 Node.js 或 Java 吗？</summary><p>不需要。整合包内置 Node.js 22.22.2 与 Eclipse Temurin JRE 21.0.13，绿色解压、不写注册表、不改系统环境变量。玩 1.16 及以下等旧版本时，启动器会自动补下对应 Java。</p></details>
+          <details><summary>包里含游戏本体吗？为什么第一次打开是空的？</summary><p>不含。界面初始没有预装版本，需要先到「下载游戏」选一个版本，由启动器从 Mojang 官方服务器下载客户端与资源（需要联网，几百 MB），下载并选中后才能点「启动游戏」。</p></details>
+          <details><summary>双击桌面图标没反应 / 打不开？</summary><p>先双击「直接启动.bat」，能开说明程序正常，重新运行一次「安装到桌面.bat」即可。若安全软件拦截脚本，选择「允许」——本包不使用 WScript / COM / PowerShell，只调用 cmd.exe 与自带的 node.exe。实在不行，运行「直接启动.bat」后在浏览器打开 <code>http://127.0.0.1:17890</code>。</p></details>
+          <details><summary>出现一个最小化的黑色控制台窗口，能关吗？</summary><p>那是「LiteCraft Service」后台服务本体，不要关闭，关掉就等于退出服务，界面会连不上。主界面是另一个无地址栏的独立窗口。</p></details>
+          <details><summary>提示端口被占用 / 17890 冲突？</summary><p>说明已有一个 LiteCraft 服务在跑，直接复用即可。要换端口，在程序目录执行 <code>bin\node.exe server.js 17891</code>，并在同目录放一个内容为 17891 的 <code>port.txt</code>。</p></details>
+          <details><summary>把文件夹搬到别处后桌面图标失效？</summary><p>桌面快捷方式记录绝对路径，重新双击一次「安装到桌面.bat」即可。程序目录内的脚本用 %~dp0 自定位，本身不受影响。</p></details>
+          <details><summary>能不能上正版服务器？包里有 Mod 吗？</summary><p>本启动器不提供、也不尝试提供任何绕过正版验证的能力，内置离线账户仅适用于单机与局域网；需要正版验证的服务器请使用 Minecraft 官方启动器登录。本包不预置任何 Mod 或整合包内容，但 v1.1.0 起可在「资源下载」里由用户自行从 Modrinth 选择下载，版权归各自作者，请遵守项目页面标注的许可。</p></details>
+          <details><summary>搜不到模组 / 版本列表是空的？</summary><p>把「全部 MC 版本」和「全部加载器」改成「全部」再搜，筛选过窄会过滤掉很多项目；Modrinth 是境外服务，失败时稍后重试即可。另外模组需要对应的 Forge / Fabric 加载器才会生效，只把 jar 放进 mods 而没有加载器，游戏仍会按原版启动。</p></details>
+          <details><summary>整合包装好了，启动报错 / 提示缺少加载器？</summary><p>看资源下载页底部该整合包有没有「需手动装加载器」标记。Forge / NeoForge 官方安装器安装时把游戏目录指向实例目录即可，路径写在实例内的「需要安装加载器.txt」；Fabric / Quilt 整合包由启动器自动装配，通常不需要这一步。</p></details>
+          <details><summary>启动画面能关掉吗？</summary><p>点击画面或按 Esc 即可跳过；同一窗口内刷新不会重播，重新打开窗口才会。想随时预览可访问 <code>http://127.0.0.1:17890/?splash=1</code>。</p></details>
+        </div>
+      </div>
+    </section>
+
+    <!-- CREDITS -->
+    <section id="credits">
+      <div class="inner">
+        <div class="sec-head reveal"><div class="sec-index">06</div><div><div class="sec-kicker">// licenses &amp; sources</div><h2>许可与来源</h2></div><div class="sec-line"></div></div>
+        <div class="community reveal">
+          <div class="contact-kicker">OPEN COMPONENTS · COMPLIANCE</div>
+          <h3>随附的都是官方原始二进制，均未作修改。</h3>
+          <p><b>Node.js 22.22.2</b> — MIT License，完整文本见包内 <code>LiteCraft\LICENSE-Node.txt</code>。<br><b>Eclipse Temurin JRE 21.0.13</b> — GPL v2 + Classpath Exception，来自清华 Adoptium 镜像。<br><b>Minecraft 客户端、资源与版本元数据</b> — 版权归 Mojang Studios / Microsoft 所有；本包不包含任何游戏文件，仅在用户主动选择版本后由启动器从官方服务器下载其公开分发的文件。<br><b>Modrinth 模组 / 整合包</b> — 运行时按需下载、不随包附带，版权归各自作者 / 上传者；加载器元数据来自 Fabric Meta / Quilt Meta 公开接口。</p>
+          <div class="compliance"><b>合规声明：</b>本启动器不提供、也不尝试提供任何绕过正版验证的能力；内置离线账户仅适用于单机与局域网；访问需要正版验证的服务器请使用 Minecraft 官方启动器登录；本包不预置任何 Mod、第三方游戏资源或他人制作的整合包内容，相关文件均由用户在运行时自行选择下载。LiteCraft 自身代码为本项目原创，仅供个人学习和使用（package.json 标注 MIT）。</div>
+          <div class="links">
+            <a href="docs/licenses.txt" target="_blank" rel="noopener">第三方组件与许可.txt ↗</a>
+            <a href="docs/guide.html" target="_blank" rel="noopener">图文使用说明 ↗</a>
+            <a href="https://nodejs.org/" target="_blank" rel="noopener">Node.js 官网 ↗</a>
+            <a href="https://adoptium.net/" target="_blank" rel="noopener">Eclipse Temurin ↗</a>
+            <a href="https://piston-meta.mojang.com/" target="_blank" rel="noopener">Mojang 版本清单 ↗</a>
+            <a href="https://modrinth.com/" target="_blank" rel="noopener">Modrinth ↗</a>
+          </div>
+          <div class="lic">依据随附 README.txt / 使用说明.md / 第三方组件与许可.txt 整理 · 2026-11-29</div>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      <div class="foot-inner">
+        <div>创作人：<b>韦祖晖</b> · © 2026 <b>LiteCraft</b> · 本包不含游戏文件 · 不提供绕过正版验证的能力</div>
+        <div>no trackers · no ads · <b id="footClock">--:--:--</b></div>
+      </div>
+    </footer>
+  </main>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<div class="cmdk" id="cmdk" hidden>
+  <div class="cmdk-backdrop" data-close></div>
+  <div class="cmdk-panel" role="dialog" aria-modal="true" aria-label="快捷导航">
+    <div class="cmdk-input-row"><span>›</span><input id="cmdkInput" placeholder="输入命令，例如 download / guide / faq" autocomplete="off" spellcheck="false"></div>
+    <ul id="cmdkList"></ul>
+    <div class="cmdk-foot">↑ ↓ 选择 · Enter 执行 · Esc 关闭</div>
+  </div>
+</div>
+
+<script>
+(function(){
+  'use strict';
+  var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* 真实安装包信息，取自桌面 LiteCraft-Portable.zip */
+  var PKG = {
+    file:'LiteCraft-Portable.zip',
+    path:'https://ghfast.top/https://github.com/weizuhui/litecraft/releases/download/v1.3.0/LiteCraft-Portable.zip',
+    version:'v1.3.0',
+    sha:'37a0fb0429509174fd2ad69fa52a90e6017f9178525b352c6c08a3ad6f90244f'
+  };
+  function absoluteUrl(){ return new URL(PKG.path, location.href).href; }
+
+  /* ---- clock ---- */
+  function tick(){
+    var t = new Date().toLocaleTimeString('zh-CN',{hour12:false});
+    var a = document.getElementById('sideClock'), b = document.getElementById('footClock');
+    if(a) a.textContent = t;
+    if(b) b.textContent = t;
+  }
+  tick(); setInterval(tick,1000);
+
+  /* ---- toast + clipboard ---- */
+  var toast = document.getElementById('toast'), toastTimer;
+  function showToast(msg){
+    toast.textContent = msg;
+    toast.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){toast.classList.remove('show')},2300);
+  }
+  function copyText(text){
+    if(navigator.clipboard && window.isSecureContext){
+      navigator.clipboard.writeText(text).catch(function(){ fallbackCopy(text); });
+    } else { fallbackCopy(text); }
+  }
+  function fallbackCopy(text){
+    var ta=document.createElement('textarea');
+    ta.value=text; ta.style.position='fixed'; ta.style.opacity='0';
+    document.body.appendChild(ta); ta.select();
+    try{ document.execCommand('copy'); }catch(err){}
+    document.body.removeChild(ta);
+  }
+
+  /* ---- hero typing ---- */
+  var typeEl=document.getElementById('typeLine');
+  if(typeEl && !reduceMotion){
+    var full=typeEl.getAttribute('data-type')||typeEl.textContent;
+    typeEl.textContent='';
+    var caret=document.createElement('span');
+    caret.className='caret';
+    var line=typeEl.parentNode;
+    var i=0;
+    setTimeout(function step(){
+      if(i<=full.length){ typeEl.textContent=full.slice(0,i++); line.appendChild(caret); setTimeout(step,38); }
+    },380);
+  }
+
+  /* ---- reveal ---- */
+  var reveals=document.querySelectorAll('.reveal');
+  if('IntersectionObserver' in window && !reduceMotion){
+    var io=new IntersectionObserver(function(es){
+      es.forEach(function(e){ if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); } });
+    },{threshold:0.07,rootMargin:'0px 0px -40px 0px'});
+    reveals.forEach(function(el){io.observe(el)});
+  } else { reveals.forEach(function(el){el.classList.add('in')}); }
+
+  /* ---- nav highlight ---- */
+  var navLinks=Array.prototype.slice.call(document.querySelectorAll('#nav a'));
+  var sections=navLinks.map(function(a){return document.querySelector(a.getAttribute('href'))}).filter(Boolean);
+  if('IntersectionObserver' in window){
+    var navIo=new IntersectionObserver(function(es){
+      es.forEach(function(e){
+        if(e.isIntersecting) navLinks.forEach(function(a){a.classList.toggle('active',a.getAttribute('href')==='#'+e.target.id)});
+      });
+    },{rootMargin:'-30% 0px -60% 0px'});
+    sections.forEach(function(s){navIo.observe(s)});
+  }
+  navLinks[0] && navLinks[0].classList.add('active');
+
+  /* ---- platform tabs ---- */
+  var tabs=document.querySelectorAll('.tab');
+  var panels={windows:document.getElementById('panel-windows'),android:document.getElementById('panel-android'),mac:document.getElementById('panel-mac'),linux:document.getElementById('panel-linux')};
+  function switchPlatform(p){
+    tabs.forEach(function(t){t.classList.toggle('on',t.getAttribute('data-platform')===p)});
+    Object.keys(panels).forEach(function(k){ panels[k].hidden = k!==p; });
+    panels[p].querySelectorAll('.reveal').forEach(function(el){el.classList.add('in')});
+  }
+  tabs.forEach(function(t){ t.addEventListener('click',function(){switchPlatform(t.getAttribute('data-platform'))}); });
+
+  /* ---- download + copy ---- */
+  var directUrlEl=document.getElementById('directUrl');
+  if(directUrlEl) directUrlEl.textContent=absoluteUrl();
+  document.querySelectorAll('.btn-dl').forEach(function(a){
+    if(a.id==='mobileOpen') return;
+    if(a.id==='apkDl'){ a.addEventListener('click',function(){ showToast('↓ 正在下载 LiteCraft-Android.apk · 156 MB'); }); return; }
+    a.addEventListener('click',function(){ showToast('↓ 正在下载 '+PKG.file+' · 78.5 MB'); });
+  });
+  document.getElementById('mainDl').addEventListener('click',function(){
+    showToast(/Windows/.test(navigator.userAgent) ? '↓ 正在下载 '+PKG.file+' · 78.5 MB' : '提示：当前仅提供 Windows 便携版');
+  });
+  document.getElementById('copyLink').addEventListener('click',function(){
+    copyText(absoluteUrl()); showToast('✓ 已复制本地直链');
+  });
+  document.getElementById('copySha').addEventListener('click',function(){
+    copyText(PKG.sha); showToast('✓ 已复制 SHA-256');
+  });
+  var copyApkSha=document.getElementById('copyApkSha');
+  if(copyApkSha) copyApkSha.addEventListener('click',function(){
+    copyText('1d4cb7872f17267d49aea6f694f7560889842bbe96c33b03980b5dfd14c3b818'); showToast('✓ 已复制 APK 的 SHA-256');
+  });
+
+  /* ---- mobile drawer ---- */
+  var sidebar=document.getElementById('sidebar'), drawerBg=document.getElementById('drawerBg'), menuBtn=document.getElementById('menuBtn');
+  function closeDrawer(){
+    sidebar.classList.remove('open'); drawerBg.classList.remove('show');
+    menuBtn.setAttribute('aria-expanded','false'); document.body.classList.remove('no-scroll');
+  }
+  menuBtn.addEventListener('click',function(){
+    var open=sidebar.classList.toggle('open');
+    drawerBg.classList.toggle('show',open);
+    menuBtn.setAttribute('aria-expanded',String(open));
+    document.body.classList.toggle('no-scroll',open);
+  });
+  drawerBg.addEventListener('click',closeDrawer);
+  navLinks.forEach(function(a){a.addEventListener('click',closeDrawer)});
+
+  /* ---- command palette ---- */
+  var cmds=[
+    {key:'home',      label:'首页',             hint:'01',href:'#home'},
+    {key:'features',  label:'功能特性',         hint:'02',href:'#features'},
+    {key:'download',  label:'下载安装包',       hint:'ZIP',action:'download'},
+    {key:'guide',     label:'使用说明 / 三步开始',hint:'04',href:'#guide'},
+    {key:'changelog', label:'更新日志',         hint:'05',href:'#changelog'},
+    {key:'faq',        label:'常见问题',         hint:'06',href:'#faq'},
+    {key:'credits',    label:'许可与来源',       hint:'07',href:'#credits'},
+    {key:'checksum',   label:'复制 SHA-256',     hint:'#', action:'checksum'},
+    {key:'link',       label:'复制下载直链',     hint:'@', action:'link'},
+    {key:'docs',       label:'打开图文使用说明', hint:'D', action:'docs'},
+    {key:'emu',        label:'模拟器测试说明',   hint:'E', action:'emu'},
+    {key:'biome',    label:'选择环境风格',     hint:'B',  action:'biome'},
+    {key:'next',     label:'下一个环境',       hint:'→',  action:'next-biome'},
+    {key:'sakura',   label:'环境 · 樱花林',    hint:'✿',  action:'biome:sakura',hideWhenEmpty:true},
+    {key:'meadow',   label:'环境 · 繁花草原',  hint:'❀',  action:'biome:meadow',hideWhenEmpty:true},
+    {key:'birch',    label:'环境 · 白桦林',    hint:'♧',  action:'biome:birch',hideWhenEmpty:true},
+    {key:'autumn',   label:'环境 · 秋日枫林',  hint:'❖',  action:'biome:autumn',hideWhenEmpty:true},
+    {key:'snow',     label:'环境 · 雪原针叶林',hint:'❄',  action:'biome:snow',hideWhenEmpty:true},
+    {key:'desert',   label:'环境 · 金色沙漠',  hint:'☀',  action:'biome:desert',hideWhenEmpty:true},
+    {key:'rain',     label:'环境 · 雨林雷雨',  hint:'☂',  action:'biome:rain',hideWhenEmpty:true},
+    {key:'night',    label:'环境 · 星夜旷野',  hint:'☾',  action:'biome:night',hideWhenEmpty:true},
+    {key:'nether',   label:'环境 · 下界荒地',  hint:'♨',  action:'biome:nether',hideWhenEmpty:true},
+    {key:'end',      label:'环境 · 末地浮岛',  hint:'✦',  action:'biome:end',hideWhenEmpty:true},
+    {key:'light',      label:'切换背景光线',     hint:'S', action:'light'},
+    {key:'top',        label:'回到顶部',         hint:'↑', action:'top'}
+  ];
+  var cmdk=document.getElementById('cmdk'),input=document.getElementById('cmdkInput'),list=document.getElementById('cmdkList');
+  var filtered=cmds.slice(),sel=0,lastFocus=null;
+  function render(){
+    list.innerHTML='';
+    if(!filtered.length){var e=document.createElement('div');e.className='cmdk-empty';e.textContent='// 没有匹配的命令';list.appendChild(e);return;}
+    filtered.forEach(function(c,i){
+      var li=document.createElement('li');
+      li.className=i===sel?'sel':'';
+      li.innerHTML='<span class="cmd-key">'+c.key+'</span><span>'+c.label+'</span><span class="cmd-hint">'+c.hint+'</span>';
+      li.addEventListener('mouseenter',function(){sel=i;render()});
+      li.addEventListener('click',function(){run(c)});
+      list.appendChild(li);
+    });
+  }
+  function filter(){
+    var q=input.value.trim().toLowerCase();
+    filtered=cmds.filter(function(c){if(!q)return !c.hideWhenEmpty;return c.key.indexOf(q)>-1||c.label.toLowerCase().indexOf(q)>-1});
+    sel=0;render();
+  }
+  function openCmdk(){
+    lastFocus=document.activeElement;closeDrawer();cmdk.hidden=false;input.value='';filter();
+    document.body.classList.add('no-scroll');setTimeout(function(){input.focus()},20);
+  }
+  function closeCmdk(){
+    cmdk.hidden=true;document.body.classList.remove('no-scroll');
+    if(lastFocus&&lastFocus.focus)lastFocus.focus();
+  }
+  function run(c){
+    closeCmdk();
+    if(c.action==='download'){
+      switchPlatform('windows');
+      var dl=document.getElementById('downloads');
+      if(dl) setTimeout(function(){dl.scrollIntoView({behavior:reduceMotion?'auto':'smooth',block:'start'})},40);
+      return;
+    }
+    if(c.action==='checksum'){ document.getElementById('copySha').click(); return; }
+    if(c.action==='link'){ document.getElementById('copyLink').click(); return; }
+    if(c.action==='docs'){ window.open('docs/guide.html','_blank','noopener'); return; }
+    if(c.action==='emu'){ window.open('docs/emulator-guide.html','_blank','noopener'); return; }
+    if(c.action === 'biome'){ if(window.MCScene) MCScene.open(); return; }
+    if(c.action === 'next-biome'){ if(window.MCScene) MCScene.next(1); return; }
+    if(c.action && c.action.indexOf('biome:') === 0){ if(window.MCScene) MCScene.set(c.action.slice(6)); return; }
+    if(c.action==='light'){ document.getElementById('sceneToggle').click(); return; }
+    if(c.action==='top'){ window.scrollTo({top:0,behavior:reduceMotion?'auto':'smooth'}); return; }
+    if(c.href){var t=document.querySelector(c.href);if(t)setTimeout(function(){t.scrollIntoView({behavior:reduceMotion?'auto':'smooth',block:'start'})},40);}
+  }
+  document.getElementById('cmdkBtn').addEventListener('click',openCmdk);
+  document.getElementById('cmdkMobile').addEventListener('click',openCmdk);
+  cmdk.querySelector('[data-close]').addEventListener('click',closeCmdk);
+  input.addEventListener('input',filter);
+  document.addEventListener('keydown',function(e){
+    if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();cmdk.hidden?openCmdk():closeCmdk();return;}
+    if(cmdk.hidden){ if(e.key==='/'&&!/INPUT|TEXTAREA/.test(document.activeElement.tagName)){e.preventDefault();openCmdk();} return; }
+    if(e.key==='Escape')closeCmdk();
+    else if(e.key==='ArrowDown'){e.preventDefault();if(filtered.length){sel=(sel+1)%filtered.length;render();}}
+    else if(e.key==='ArrowUp'){e.preventDefault();if(filtered.length){sel=(sel-1+filtered.length)%filtered.length;render();}}
+    else if(e.key==='Enter'){e.preventDefault();if(filtered[sel])run(filtered[sel]);}
+  });
+})();
+</script>
+
+<script>
+/* ============================================================
+   MC Scene Engine v2 — 10 environment presets
+   Single source of truth. Inlined into index.html & launcher.html
+   by build-scene.js, so both shipped pages stay dependency-free.
+   ============================================================ */
+(function(){
+  'use strict';
+
+  var canvas=document.getElementById('mc-scene');
+  var veil=document.getElementById('sceneVeil');
+  if(!canvas||!canvas.getContext||!document.createElement) return;
+  var ctx=canvas.getContext('2d',{alpha:false});
+  if(!ctx) return;
+  var stat=document.createElement('canvas'), sctx=stat.getContext('2d');
+  if(!sctx) return;
+  var reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* ---------------- helpers ---------------- */
+  function rnd(s){var x=Math.sin(s*127.1+311.7)*43758.5453;return x-Math.floor(x);}
+  function rect(g,x,y,w,h,c){
+    if(!(w>0&&h>0)) return;
+    g.fillStyle=c;g.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h));
+  }
+  function mix(a,b,t){return [Math.round(a[0]+(b[0]-a[0])*t),Math.round(a[1]+(b[1]-a[1])*t),Math.round(a[2]+(b[2]-a[2])*t)];}
+  function rgb(c,a){return 'rgba('+c[0]+','+c[1]+','+c[2]+','+(a===undefined?1:a)+')';}
+  function hex(h){
+    h=h.replace('#','');
+    if(h.length===3) h=h[0]+h[0]+h[1]+h[1]+h[2]+h[2];
+    return [parseInt(h.slice(0,2),16),parseInt(h.slice(2,4),16),parseInt(h.slice(4,6),16)];
+  }
+  function fade(h,t){return rgb(mix(hex(h),[255,255,255],t));}
+  function groundY(x){return horizon+Math.round(2.2*Math.sin(x*0.032)+1.4*Math.sin(x*0.081+1.6)+0.6*Math.sin(x*0.17));}
+  function hillY(x,l){
+    var amp=l?9:16,base=l?0:5;
+    return horizon-base-Math.round(Math.abs(Math.sin(x*0.017+l*1.7))*amp+Math.abs(Math.sin(x*0.043+l))*4);
+  }
+
+  /* ---------------- environment presets ---------------- */
+  var B=[
+  {
+    id:'sakura',name:'樱花林',icon:'✿',desc:'粉白花海 · 落英缤纷',
+    sky:[[250,222,237],[255,241,233]],dusk:[247,190,205],duskBot:[255,220,196],warmth:.20,
+    sun:[255,226,178],wash:[255,205,225],washA:.13,warm:[255,186,150],
+    tint:[255,214,232],tintA:.05,veil:.94,
+    hillFar:[221,201,224],hillNear:[193,205,192],soil:[168,124,92],grass:[121,182,90],grassTop:[151,207,114],
+    tree:'sakura',treeN:42,canopy:['#f2a6c8','#f9c6dd','#fff7fb'],trunk:'#9b6f57',branch:true,
+    floor:['#f8c9de','#ffe3ee'],floorN:2,
+    particle:'petal',pc:[[242,166,200],[255,217,232]],pdir:1,pspeed:[9,24],psway:[2,8],pnum:3.6,
+    cloud:[255,255,255],cloudA:[.6,.95],cloudShade:[214,196,214],cloudN:48,cloudDim:1,
+    stars:0,moon:0,animal:'sheep',animalC:[255,253,253]
+  },
+  {
+    id:'meadow',name:'繁花草原',icon:'❀',desc:'晴空草浪 · 蒲公英飞舞',
+    sky:[[166,216,248],[244,249,235]],dusk:[247,203,168],duskBot:[255,231,190],warmth:.24,
+    sun:[255,246,196],wash:[255,255,235],washA:.08,warm:[255,200,140],
+    tint:[220,246,216],tintA:.06,veil:.93,
+    hillFar:[186,214,199],hillNear:[157,199,157],soil:[158,124,88],grass:[106,180,84],grassTop:[142,209,101],
+    tree:'oak',treeN:78,canopy:['#5da455','#79bb62','#a7d987'],trunk:'#8b6247',branch:false,
+    floor:['#f6e27a','#fff6d8','#f4a9c0'],floorN:3,
+    particle:'pollen',pc:[[255,250,210],[255,255,255],[250,225,150]],pdir:1,pspeed:[6,15],psway:[3,9],pnum:4.6,
+    cloud:[255,255,255],cloudA:[.65,.95],cloudShade:[199,216,214],cloudN:42,cloudDim:1,
+    stars:0,moon:0,animal:'sheep',animalC:[255,253,253]
+  },
+  {
+    id:'birch',name:'白桦林',icon:'♧',desc:'白干绿荫 · 叶影斑驳',
+    sky:[[214,235,240],[250,250,232]],dusk:[243,208,171],duskBot:[255,233,198],warmth:.22,
+    sun:[255,248,208],wash:[235,250,220],washA:.09,warm:[255,205,150],
+    tint:[225,242,214],tintA:.06,veil:.93,
+    hillFar:[200,216,199],hillNear:[170,199,166],soil:[150,124,98],grass:[112,171,96],grassTop:[151,199,116],
+    tree:'birch',treeN:34,canopy:['#8fbf6a','#b3d488','#dcebb0'],trunk:'#eeeae0',branch:true,
+    floor:['#dfe9b6','#f2f6d8','#a9c98a'],floorN:2.4,
+    particle:'leaf',pc:[[190,214,130],[226,236,170],[255,246,200]],pdir:1,pspeed:[8,18],psway:[3,10],pnum:4,
+    cloud:[255,255,255],cloudA:[.55,.85],cloudShade:[205,214,205],cloudN:52,cloudDim:1,
+    stars:0,moon:0,animal:'sheep',animalC:[255,253,253]
+  },
+  {
+    id:'autumn',name:'秋日枫林',icon:'❖',desc:'橙红枫叶 · 暖色夕照',
+    sky:[[247,214,196],[255,241,214]],dusk:[238,163,138],duskBot:[255,206,158],warmth:.34,
+    sun:[255,222,160],wash:[255,196,140],washA:.16,warm:[255,160,110],
+    tint:[255,222,196],tintA:.06,veil:.94,
+    hillFar:[214,186,178],hillNear:[190,178,150],soil:[150,110,80],grass:[158,150,84],grassTop:[190,175,96],
+    tree:'maple',treeN:38,canopy:['#d9673c','#ee9547','#ffc46b'],trunk:'#7d5942',branch:true,
+    floor:['#e08a45','#f6bb63','#c95c3a'],floorN:1.8,
+    particle:'leaf',pc:[[221,103,60],[238,149,71],[255,196,107]],pdir:1,pspeed:[10,22],psway:[3,11],pnum:3.4,
+    cloud:[255,246,235],cloudA:[.5,.85],cloudShade:[214,186,175],cloudN:55,cloudDim:1,
+    stars:0,moon:0,animal:'sheep',animalC:[255,248,240]
+  },
+  {
+    id:'snow',name:'雪原针叶林',icon:'❄',desc:'冷蓝雪松 · 细雪纷飞',
+    sky:[[186,214,240],[240,248,255]],dusk:[206,196,232],duskBot:[248,226,232],warmth:.18,
+    sun:[255,250,232],wash:[214,232,255],washA:.12,warm:[236,214,240],
+    tint:[220,236,255],tintA:.07,veil:.95,
+    hillFar:[205,220,238],hillNear:[178,199,222],soil:[166,176,190],grass:[236,244,252],grassTop:[255,255,255],
+    tree:'spruce',treeN:32,canopy:['#3f6b63','#57857a','#dfeef2'],trunk:'#6b5b52',branch:false,
+    floor:['#ffffff','#e8f2fa'],floorN:2.6,
+    particle:'snow',pc:[[255,255,255],[226,240,255]],pdir:1,pspeed:[7,17],psway:[2,7],pnum:3.2,
+    cloud:[248,252,255],cloudA:[.55,.85],cloudShade:[196,212,230],cloudN:50,cloudDim:1,
+    stars:0,moon:0,animal:'sheep',animalC:[226,234,244]
+  },
+  {
+    id:'desert',name:'金色沙漠',icon:'☀',desc:'沙丘仙人掌 · 热浪流沙',
+    sky:[[249,214,169],[255,246,218]],dusk:[239,158,124],duskBot:[255,205,150],warmth:.32,
+    sun:[255,236,166],wash:[255,214,150],washA:.14,warm:[255,170,110],
+    tint:[255,232,196],tintA:.06,veil:.94,
+    hillFar:[230,196,154],hillNear:[214,180,134],soil:[196,158,108],grass:[226,196,140],grassTop:[240,214,158],
+    tree:'cactus',treeN:62,canopy:['#4e8a56','#69a763','#8cc07a'],trunk:'#8a7042',branch:false,
+    floor:['#f2d9a8','#e8c48a','#fff0cc'],floorN:2.2,
+    particle:'sand',pc:[[240,214,166],[255,236,196]],pdir:1,pspeed:[5,12],psway:[4,12],pnum:5,
+    cloud:[255,248,230],cloudA:[.35,.6],cloudShade:[226,200,166],cloudN:95,cloudDim:.8,
+    stars:0,moon:0,animal:null
+  },
+  {
+    id:'rain',name:'雨林雷雨',icon:'☂',desc:'雨幕竹影 · 偶有闪电',
+    sky:[[142,166,178],[204,218,214]],dusk:[124,140,160],duskBot:[188,196,190],warmth:.12,
+    sun:[226,232,220],wash:[150,176,178],washA:.16,warm:[170,186,186],
+    tint:[206,226,216],tintA:.08,veil:.97,
+    hillFar:[128,158,154],hillNear:[104,140,128],soil:[104,96,80],grass:[64,122,80],grassTop:[88,148,92],
+    tree:'bamboo',treeN:30,canopy:['#3f7d52','#5c9c62','#8bc184'],trunk:'#6a7d4c',branch:false,
+    floor:['#7fae7c','#a6c9a0'],floorN:3,
+    particle:'rain',pc:[[214,234,242],[180,212,224]],pdir:1,pspeed:[70,120],psway:[0,1],pnum:1.7,
+    cloud:[168,186,190],cloudA:[.5,.8],cloudShade:[120,140,146],cloudN:30,cloudDim:1,
+    stars:0,moon:0,animal:null,lightning:true
+  },
+  {
+    id:'night',name:'星夜旷野',icon:'☾',desc:'星河月色 · 萤火点点',
+    sky:[[38,48,92],[92,96,148]],dusk:[58,52,96],duskBot:[112,96,140],warmth:.1,
+    sun:[226,234,255],wash:[70,80,140],washA:.10,warm:[110,90,140],fixed:1,
+    tint:[214,222,255],tintA:.055,veil:.99,
+    hillFar:[62,72,116],hillNear:[46,60,92],soil:[44,48,66],grass:[52,72,78],grassTop:[70,92,92],
+    tree:'oak',treeN:56,canopy:['#26384a','#34506a','#54708c'],trunk:'#2a2c38',branch:false,
+    floor:['#8ea6c0','#b9c8e0'],floorN:5,
+    particle:'spore',pc:[[255,240,150],[190,255,180]],pdir:-1,pspeed:[5,13],psway:[2,7],pnum:8,
+    cloud:[120,132,168],cloudA:[.25,.5],cloudShade:[70,80,112],cloudN:90,cloudDim:.7,
+    stars:64,starC:[255,250,225],moon:1,moonC:[240,246,255],animal:null
+  },
+  {
+    id:'nether',name:'下界荒地',icon:'♨',desc:'赤岩熔光 · 灰烬升腾',
+    sky:[[74,32,38],[146,58,48]],dusk:[92,34,38],duskBot:[164,66,50],warmth:.12,
+    sun:[255,150,80],wash:[180,54,40],washA:.12,warm:[220,90,50],fixed:1,noCelestial:true,
+    tint:[255,224,214],tintA:.06,veil:.99,
+    hillFar:[104,48,48],hillNear:[76,38,40],soil:[62,38,40],grass:[92,48,44],grassTop:[124,58,48],
+    tree:'crimson',treeN:50,canopy:['#7c2630','#a83538','#d15542'],trunk:'#4a3038',branch:false,
+    floor:['#e2723c','#ff9a4a','#8a3a34'],floorN:4,
+    particle:'ember',pc:[[255,150,70],[255,200,90],[220,80,50]],pdir:-1,pspeed:[8,20],psway:[1,5],pnum:6,
+    cloud:[150,66,56],cloudA:[.2,.4],cloudShade:[70,36,38],cloudN:110,cloudDim:.6,
+    stars:0,moon:0,animal:null,glow:[255,120,60]
+  },
+  {
+    id:'end',name:'末地浮岛',icon:'✦',desc:'紫黑星穹 · 紫颂与末影粒子',
+    sky:[[46,36,74],[102,74,132]],dusk:[58,40,88],duskBot:[120,86,142],warmth:.1,
+    sun:[220,196,255],wash:[110,70,150],washA:.12,warm:[150,100,180],fixed:1,
+    tint:[232,220,255],tintA:.055,veil:.99,
+    hillFar:[86,70,116],hillNear:[64,54,96],soil:[70,62,92],grass:[122,110,146],grassTop:[152,138,178],
+    tree:'chorus',treeN:54,canopy:['#7b4f9e','#a273c4','#d3aee6'],trunk:'#5a4570',branch:false,
+    floor:['#c8b0e0','#e0d0ee'],floorN:4,
+    particle:'spore',pc:[[190,140,230],[230,200,255],[130,100,180]],pdir:-1,pspeed:[4,12],psway:[2,8],pnum:7,
+    cloud:[128,104,158],cloudA:[.2,.45],cloudShade:[70,58,100],cloudN:100,cloudDim:.6,
+    stars:70,starC:[235,220,255],moon:1,moonC:[210,180,250],animal:null
+  }
+  ];
+
+  /* ---------------- state ---------------- */
+  var W=0,H=0,horizon=0;
+  var clouds=[],petals=[],trees=[],stars=[];
+  var time=0,last=0,prevDraw=0,dtSum=0,raf=null,rafResize=null;
+  var CYCLE=110,mode=0,sheepX=-18,flash=0,ltTimer=5;
+  var gradCache=null,gradKey='',lastVeil='';
+  var cur=B[0],idx=0;
+  var tint=null,modal=null,grid=null,tip=null,tipTimer=null;
+
+  function light(){
+    if(mode===1) return 1;
+    if(mode===2) return 2;
+    if(cur.fixed!==undefined) return cur.fixed;
+    return Math.sin(time*2*Math.PI/CYCLE-Math.PI/2)+1;
+  }
+  function sky(l){
+    var u=l-1,top=cur.sky[0],bot=cur.sky[1],b=cur;
+    if(u<0){
+      var k=-u*.16;
+      top=mix(top,b.dawn||[255,240,248],k);
+      bot=mix(bot,b.dawn||[255,248,242],k);
+    }else{
+      var k2=u*(b.warmth===undefined?.2:b.warmth);
+      top=mix(top,b.dusk||[246,190,205],k2);
+      bot=mix(bot,b.duskBot||[255,220,196],k2);
+    }
+    return {
+      top:top,bot:bot,sun:b.sun,
+      wash:u>0?mix(b.wash,b.warm||b.wash,Math.min(1,u)):b.wash,
+      wa:b.washA*(.35+Math.max(0,u)*.65)
+    };
+  }
+
+  /* ---------------- static scenery (cached) ---------------- */
+  function drawTree(g,t,b){
+    var gy=groundY(t.x)-(t.far?5:0),top=gy-t.h,hw=Math.round(t.w/2),i,k;
+    var f=t.far?.45:0,C=b.canopy;
+    var c0=fade(C[0],f),c1=fade(C[1],f),c2=fade(C[2],f),tr=fade(b.trunk,f);
+    switch(b.tree){
+      case 'sakura':
+        rect(g,t.x,top,2,t.h,tr);
+        rect(g,t.x-3,top+3,3,1,tr);rect(g,t.x+2,top+5,3,1,tr);
+        rect(g,t.x-hw,top-3,t.w,5,c0);rect(g,t.x-hw+1,top-6,t.w-2,4,c1);
+        rect(g,t.x-hw+2,top-8,t.w-4,3,c0);rect(g,t.x-hw+3,top-9,t.w-6,1,c1);
+        rect(g,t.x-hw-2,top-2,3,3,c0);rect(g,t.x+hw-1,top-3,3,3,c1);
+        rect(g,t.x-hw+2,top,4,2,c1);
+        for(i=0;i<10;i++){
+          var hx=t.x-hw+Math.round(rnd(t.x*3+i*7)*(t.w-1));
+          var hy=top-8+Math.round(rnd(t.x*5+i*11)*9);
+          rect(g,hx,hy,1,1,c2);
+        }
+        break;
+      case 'spruce':
+        rect(g,t.x,gy-4,2,4,tr);
+        for(k=0;k<4;k++){
+          var ww=Math.max(3,t.w-Math.round(k*t.w*.22)),yy=top+k*4;
+          rect(g,t.x-Math.round(ww/2),yy,ww,4,k%2?c1:c0);
+          rect(g,t.x-Math.round(ww/2)+1,yy,ww-2,1,c2);
+        }
+        rect(g,t.x-1,top-3,3,3,c1);
+        break;
+      case 'cactus':
+        rect(g,t.x,top,3,t.h,c0);rect(g,t.x+1,top,1,t.h,c1);
+        if(t.w>6){
+          rect(g,t.x-3,top+Math.round(t.h*.4),3,2,c0);
+          rect(g,t.x-3,top+Math.round(t.h*.2),2,Math.round(t.h*.25),c0);
+        }
+        rect(g,t.x+3,top+Math.round(t.h*.55),3,2,c0);
+        rect(g,t.x+4,top+Math.round(t.h*.35),2,Math.round(t.h*.25),c0);
+        break;
+      case 'bamboo':
+        for(k=0;k<3;k++){
+          var bx=t.x-3+k*3,bh=t.h-Math.round(rnd(t.x+k)*5);
+          rect(g,bx,gy-bh,1,bh,k%2?c0:c1);
+          for(i=0;i<4;i++){
+            var by=gy-bh+2+i*Math.round(bh/5);
+            rect(g,bx-2,by,2,1,c1);rect(g,bx+1,by+1,2,1,c0);
+          }
+        }
+        break;
+      case 'chorus':
+        rect(g,t.x,gy-2,3,2,tr);
+        for(k=0;k<4;k++){
+          var y2=gy-4-k*4,w2=Math.max(2,5-k);
+          rect(g,t.x-Math.round(w2/2),y2,w2,3,k%2?c1:c0);
+          rect(g,t.x-Math.round(w2/2)+1,y2+1,1,1,c2);
+        }
+        rect(g,t.x-3,gy-10,2,1,c1);rect(g,t.x+3,gy-14,2,1,c0);
+        break;
+      case 'crimson':
+        rect(g,t.x,top+5,2,t.h-5,tr);
+        rect(g,t.x-hw,top+1,t.w,4,c0);rect(g,t.x-hw+1,top-2,t.w-2,3,c1);
+        rect(g,t.x-hw+3,top-4,t.w-6,2,c0);
+        for(i=0;i<4;i++)rect(g,t.x-hw+1+i*3,top+5,1,2,c1);
+        break;
+      default: /* rounded canopy: oak / birch / maple */
+        rect(g,t.x,top+3,2,t.h-3,tr);
+        if(b.tree==='birch'){
+          rect(g,t.x,top+5,2,1,'#4a4a4a');rect(g,t.x,top+t.h-4,2,1,'#4a4a4a');
+        }
+        rect(g,t.x-hw,top-2,t.w,6,c0);
+        rect(g,t.x-hw+1,top-5,t.w-2,4,c1);
+        rect(g,t.x-hw+2,top-7,t.w-4,3,c0);
+        rect(g,t.x-hw-2,top+1,3,3,c1);rect(g,t.x+hw-1,top,3,3,c0);
+        for(i=0;i<8;i++){
+          var dx=t.x-hw+Math.round(rnd(t.x*3+i*7)*(t.w-1));
+          var dy=top-6+Math.round(rnd(t.x*5+i*11)*9);
+          rect(g,dx,dy,1,1,c2);
+        }
+    }
+  }
+  function branch(g,x0,len,right,b){
+    var C=b.canopy,i,steps=Math.round(len),tr=fade(b.trunk,.25);
+    for(i=0;i<steps;i++){
+      var x=right?x0+i:x0-i,y=Math.round(1+i*.085+Math.sin(i*.12)*1.4);
+      rect(g,x,y,1,2,tr);
+      if(rnd(i*3+(right?17:29))>.56){
+        rect(g,x-1,y-2,3,3,fade(C[1],.15));
+        rect(g,x,y-3,2,2,fade(C[2],.1));
+        rect(g,x+1,y+1,2,2,C[0]);
+      }
+    }
+  }
+  function buildStatic(){
+    stat.width=W;stat.height=H;
+    sctx.clearRect(0,0,W,H);sctx.imageSmoothingEnabled=false;
+    var b=cur,x,y,i;
+    for(x=0;x<W;x++){
+      y=hillY(x,0);rect(sctx,x,y,1,horizon-y+2,rgb(b.hillFar));
+      y=hillY(x,1);rect(sctx,x,y,1,horizon-y+2,rgb(b.hillNear));
+    }
+    for(x=0;x<W;x++){
+      y=groundY(x);
+      rect(sctx,x,y,1,H-y,rgb(b.soil));
+      rect(sctx,x,y,1,2,rgb(b.grass));
+      rect(sctx,x,y,1,1,rgb(b.grassTop));
+      if(rnd(x+.3)>.88)rect(sctx,x,y+4+Math.round(rnd(x+17)*9),1,1,rgb(mix(b.soil,[0,0,0],.18)));
+    }
+    var n=Math.round(W/(b.floorN||2));
+    for(i=0;i<n;i++){
+      x=Math.round(rnd(i+131)*W);y=groundY(x)-1;
+      rect(sctx,x,y,1,1,b.floor[i%b.floor.length]);
+    }
+    for(i=0;i<trees.length;i++)drawTree(sctx,trees[i],b);
+    if(b.branch){
+      branch(sctx,0,Math.round(W*.3),true,b);
+      branch(sctx,W-1,Math.round(W*.26),false,b);
+    }
+  }
+
+  /* ---------------- dynamic objects ---------------- */
+  function resetP(p){
+    var s=Math.random()*1000,b=cur;
+    p.x=rnd(s)*W;
+    p.y=b.pdir>0?-2-rnd(s+19)*14:H+2+rnd(s+19)*14;
+    p.vy=(b.pspeed[0]+rnd(s+29)*(b.pspeed[1]-b.pspeed[0]))*b.pdir;
+    var sw=b.psway||[0,0];
+    p.sway=sw[0]+rnd(s+39)*(sw[1]-sw[0]);
+    p.ph=rnd(s+49)*6.28;p.life=rnd(s+89)*6;
+    p.size=b.particle==='rain'?1:(rnd(s+59)>.72?2:1);
+    p.len=3+Math.round(rnd(s+69)*4);
+    p.alpha=.45+rnd(s+79)*.5;
+    var col=b.pc[Math.floor(rnd(s+99)*b.pc.length)];
+    p.rgba=rgb(col,p.alpha);
+    p.hi=rgb(mix(col,[255,255,255],.65),p.alpha*.8);
+  }
+  function makeP(init){
+    var p={};resetP(p);
+    if(init)p.y=rnd(Math.random()*1000+7)*H;
+    return p;
+  }
+  function buildScene(){
+    var b=cur,i,n,dens=b.treeN||42;
+    trees=[];
+    n=Math.max(3,Math.round(W/dens));
+    for(i=0;i<n;i++)trees.push({
+      x:Math.round((i+.5)*(W/n)+(rnd(i+7)-.5)*10),
+      h:12+Math.round(rnd(i+13)*6),
+      w:11+Math.round(rnd(i+23)*6),far:false
+    });
+    n=Math.max(2,Math.round(W/(dens*1.4)));
+    for(i=0;i<n;i++)trees.push({
+      x:Math.round((i+.5)*(W/n)+(rnd(i+37)-.5)*12),
+      h:6+Math.round(rnd(i+43)*4),
+      w:7+Math.round(rnd(i+53)*3),far:true
+    });
+    trees.sort(function(a,c){return a.far===c.far?0:(a.far?-1:1)});
+
+    clouds=[];
+    if(b.cloudN){
+      n=Math.max(3,Math.round(W/b.cloudN));
+      for(i=0;i<n;i++)clouds.push({
+        x:rnd(i+21)*(W+50),y:8+Math.round(rnd(i+31)*Math.min(42,H*.25)),
+        w:12+Math.round(rnd(i+41)*15),h:3+Math.round(rnd(i+51)*2),
+        v:.5+rnd(i+61)*.8,a:b.cloudA[0]+rnd(i+71)*(b.cloudA[1]-b.cloudA[0])
+      });
+    }
+    stars=[];
+    for(i=0;i<(b.stars||0);i++)stars.push({
+      x:Math.round(rnd(i+311)*W),
+      y:Math.round(rnd(i+317)*Math.max(1,horizon*.8)),
+      ph:rnd(i+331)*6.28
+    });
+    petals=[];
+    n=Math.max(24,Math.round(W/(b.pnum||3.6)));
+    for(i=0;i<n;i++)petals.push(makeP(true));
+    sheepX=-18;flash=0;ltTimer=3+Math.random()*4;
+  }
+  function update(dt){
+    var i,b=cur;
+    for(i=0;i<clouds.length;i++)clouds[i].x+=clouds[i].v*dt;
+    for(i=0;i<petals.length;i++){
+      var p=petals[i];
+      p.life+=dt;p.y+=p.vy*dt;
+      p.x+=Math.sin(p.life*1.7+p.ph)*p.sway*dt+(b.particle==='sand'?7*dt:0);
+      if(p.x<-4)p.x+=W+8;else if(p.x>W+4)p.x-=W+8;
+      var gx=Math.max(0,Math.min(W-1,Math.round(p.x)));
+      if(b.pdir>0&&p.y>groundY(gx)-1)resetP(p);
+      else if(b.pdir<0&&p.y<-3)resetP(p);
+    }
+    sheepX+=2.4*dt;if(sheepX>W+18)sheepX=-18;
+    if(b.lightning){
+      ltTimer-=dt;
+      if(ltTimer<=0){flash=.16;ltTimer=4+Math.random()*7;}
+      if(flash>0)flash=Math.max(0,flash-dt*.9);
+    }
+  }
+
+  /* ---------------- frame ---------------- */
+  function draw(){
+    var b=cur,l=Math.round(light()*50)/50,s=sky(l),i;
+    var key=b.id+'|'+s.top.join(',')+'|'+s.bot.join(',');
+    if(key!==gradKey||!gradCache){
+      gradCache=ctx.createLinearGradient(0,0,0,Math.max(1,horizon+8));
+      gradCache.addColorStop(0,rgb(s.top));gradCache.addColorStop(1,rgb(s.bot));
+      gradKey=key;
+    }
+    ctx.fillStyle=gradCache;ctx.fillRect(0,0,W,H);
+
+    for(i=0;i<stars.length;i++){
+      var st=stars[i],a=.2+.65*Math.abs(Math.sin(time*.9+st.ph));
+      rect(ctx,st.x,st.y,1,1,rgb(b.starC||[255,255,255],a));
+    }
+
+    if(b.noCelestial){
+      rect(ctx,0,horizon-4,W,4,rgb(b.glow||[255,120,60],.22));
+      rect(ctx,0,horizon-2,W,2,rgb(b.glow||[255,120,60],.32));
+    }else{
+      var sx=6+(l/2)*(W-12),sy=horizon-8-Math.sin((l/2)*Math.PI)*horizon*.5;
+      var cc=b.moon?(b.moonC||[240,244,255]):s.sun;
+      rect(ctx,sx-5,sy-5,19,19,rgb(cc,.10));
+      rect(ctx,sx-2,sy-2,13,13,rgb(cc,.20));
+      rect(ctx,sx,sy,9,9,rgb(cc));
+      if(b.moon)rect(ctx,sx+5,sy,4,9,rgb(s.top,.9));
+      else rect(ctx,sx+1,sy+1,7,7,rgb(mix(cc,[255,255,255],.5)));
+    }
+
+    for(i=0;i<clouds.length;i++){
+      var c=clouds[i],cx=((c.x%(W+50))+(W+50))%(W+50)-25;
+      var col=rgb(b.cloud,c.a*(b.cloudDim||1));
+      rect(ctx,cx,c.y,c.w,c.h,col);
+      rect(ctx,cx+2,c.y-1,Math.round(c.w*.55),1,col);
+      rect(ctx,cx+Math.round(c.w*.7),c.y-1,Math.round(c.w*.28),1,col);
+      rect(ctx,cx+1,c.y+c.h,c.w-2,1,rgb(b.cloudShade,c.a*.5));
+    }
+
+    ctx.drawImage(stat,0,0);
+
+    for(i=0;i<petals.length;i++){
+      var p=petals[i];
+      if(b.particle==='rain'){rect(ctx,p.x,p.y,1,p.len,p.rgba);continue;}
+      var ph=(Math.floor(p.life*3+p.ph)%2)?1:p.size;
+      rect(ctx,p.x,p.y,p.size,ph,p.rgba);
+      if(p.size>1&&(b.particle==='snow'||b.particle==='petal'||b.particle==='pollen'))
+        rect(ctx,p.x+p.size-1,p.y+ph-1,1,1,p.hi);
+    }
+
+    if(b.animal){
+      var shY=groundY(Math.round(Math.max(0,sheepX))),leg=Math.floor(time*4)%2;
+      var wool=rgb(b.animalC||[255,253,253]);
+      rect(ctx,sheepX+1,shY-2,1,2,wool);
+      rect(ctx,sheepX+5,shY-2+(leg?0:1),1,2,wool);
+      rect(ctx,sheepX,shY-6,7,4,wool);
+      rect(ctx,sheepX+7,shY-5,3,3,'#4a4048');
+    }
+    if(flash>0)rect(ctx,0,0,W,H,rgb([255,255,255],flash));
+    if(s.wa>.002)rect(ctx,0,0,W,H,rgb(s.wash,s.wa));
+
+    var vo=Math.min(1,b.veil+.05*Math.min(1,Math.abs(l-1))).toFixed(3);
+    if(veil&&vo!==lastVeil){veil.style.opacity=vo;lastVeil=vo;}
+  }
+  function resize(){
+    var px=window.innerWidth<720?4:5;
+    W=Math.ceil(window.innerWidth/px);H=Math.ceil(window.innerHeight/px);
+    canvas.width=W;canvas.height=H;ctx.imageSmoothingEnabled=false;
+    horizon=Math.round(H*.73);gradCache=null;gradKey='';
+    buildScene();buildStatic();draw();
+  }
+  function frame(now){
+    raf=requestAnimationFrame(frame);
+    if(!last){last=now;prevDraw=now;}
+    var dt=Math.min(.05,(now-last)/1000);
+    last=now;time+=dt;dtSum+=dt;
+    if(now-prevDraw<32)return;
+    prevDraw=now;update(Math.min(dtSum,.12));dtSum=0;draw();
+  }
+  function start(){if(reduce||raf)return;last=0;raf=requestAnimationFrame(frame);}
+  function stop(){if(raf){cancelAnimationFrame(raf);raf=null;}}
+
+  /* ---------------- switcher UI ---------------- */
+  var CSS=[
+  '.biome-modal[hidden]{display:none}',
+  '.biome-modal{position:fixed;inset:0;z-index:95;display:grid;place-items:center;padding:20px}',
+  '.biome-backdrop{position:absolute;inset:0;background:rgba(90,56,78,.32)}',
+  '.biome-card{position:relative;width:min(580px,100%);max-height:min(80vh,680px);overflow:auto;background:#fffdfd;',
+  '  border:1px solid var(--border-hi,#e3c1d4);border-radius:14px;box-shadow:0 26px 70px rgba(120,70,100,.26);',
+  '  font-family:var(--sans,-apple-system,"Segoe UI","Microsoft YaHei",sans-serif)}',
+  '.biome-hd{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 18px;',
+  '  border-bottom:1px solid var(--border,#f1dfe8);position:sticky;top:0;background:#fffdfd;z-index:1}',
+  '.biome-hd strong{font-size:15px;font-weight:650;color:var(--text,#332b36)}',
+  '.biome-hd .biome-count{font-family:var(--mono,monospace);font-size:10px;font-weight:400;color:var(--pink,#cf437c);',
+  '  border:1px solid var(--pink-soft,#f9dce9);border-radius:99px;padding:2px 7px;margin-left:6px;vertical-align:2px}',
+  '.biome-hd small{display:block;font-family:var(--mono,monospace);font-size:10px;letter-spacing:.14em;',
+  '  color:var(--muted,#938594);margin-top:2px}',
+  '.biome-x{font-size:15px;color:var(--muted,#938594);width:30px;height:30px;flex:none;border-radius:7px;',
+  '  border:1px solid var(--border,#f1dfe8);background:#fff}',
+  '.biome-x:hover{color:var(--pink,#cf437c);border-color:var(--border-hi,#e3c1d4)}',
+  '.biome-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;padding:14px}',
+  '.biome-item{display:flex;align-items:center;gap:11px;width:100%;text-align:left;padding:9px;',
+  '  border:1px solid var(--border,#f1dfe8);border-radius:9px;background:#fff;',
+  '  transition:transform .18s var(--ease,ease),border-color .18s var(--ease,ease),box-shadow .18s var(--ease,ease)}',
+  '.biome-item:hover{transform:translateY(-2px);border-color:var(--border-hi,#e3c1d4)}',
+  '.biome-item.on{border-color:var(--pink,#cf437c);background:var(--panel-2,#fff2f7);',
+  '  box-shadow:0 0 0 2px rgba(207,67,124,.10)}',
+  '.biome-sw{width:52px;height:38px;flex:none;border-radius:5px;border:1px solid rgba(90,56,78,.10)}',
+  '.biome-tx{min-width:0}',
+  '.biome-tx b{display:block;font-size:12.5px;font-weight:650;color:var(--text,#332b36);white-space:nowrap}',
+  '.biome-tx small{display:block;font-size:10.5px;color:var(--muted,#938594);line-height:1.5;',
+  '  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}',
+  '.biome-ok{margin-left:auto;flex:none;font-size:13px;color:var(--pink,#cf437c);opacity:0}',
+  '.biome-item.on .biome-ok{opacity:1}',
+  '.biome-ft{display:flex;flex-wrap:wrap;gap:6px 16px;justify-content:space-between;',
+  '  padding:12px 18px;border-top:1px solid var(--border,#f1dfe8);',
+  '  font-family:var(--mono,monospace);font-size:10.5px;color:var(--muted,#938594)}',
+  '.biome-ft b{color:var(--pink,#cf437c);font-weight:600}',
+  '.biome-trigger{color:var(--dim,#60535f)}',
+  '#sceneToast{position:fixed;left:50%;bottom:26px;z-index:99;pointer-events:none;',
+  '  transform:translate(-50%,14px);opacity:0;transition:opacity .24s ease,transform .24s ease;',
+  '  padding:9px 16px;border-radius:99px;background:rgba(51,43,54,.90);color:#fff;',
+  '  font-family:var(--mono,monospace);font-size:11.5px;box-shadow:0 10px 30px rgba(90,56,78,.24)}',
+  '#sceneToast.show{opacity:1;transform:translate(-50%,0)}',
+  '.biome-fab{position:fixed;right:18px;bottom:18px;z-index:62;width:42px;height:42px;border-radius:12px;',
+  '  display:grid;place-items:center;background:rgba(255,255,255,.92);color:var(--pink,#cf437c);',
+  '  border:1px solid var(--border-hi,#e3c1d4);box-shadow:0 8px 24px rgba(120,70,100,.18);',
+  '  font-size:17px;transition:transform .18s var(--ease,ease),box-shadow .18s var(--ease,ease)}',
+  '.biome-fab:hover{transform:translateY(-3px) rotate(-8deg);box-shadow:0 12px 30px rgba(120,70,100,.26)}',
+  '.biome-fab::after{content:"环境";position:absolute;right:50px;top:50%;transform:translateY(-50%);',
+  '  white-space:nowrap;font-family:var(--mono,monospace);font-size:10.5px;padding:5px 9px;border-radius:6px;',
+  '  background:rgba(51,43,54,.90);color:#fff;opacity:0;pointer-events:none;transition:opacity .18s ease}',
+  '.biome-fab:hover::after{opacity:1}',
+  '@media(max-width:720px){.biome-fab{right:14px;bottom:14px;width:38px;height:38px}}',
+  '@media(max-width:520px){.biome-grid{grid-template-columns:1fr}.biome-ft span:last-child{display:none}}'
+  ].join('\n');
+
+  function swatch(b){
+    return 'linear-gradient(180deg,'+rgb(b.sky[0])+' 0%,'+rgb(b.sky[1])+' 57%,'+
+      rgb(b.hillNear)+' 57%,'+rgb(b.grassTop)+' 66%,'+rgb(b.soil)+' 66%,'+rgb(b.soil)+' 100%)';
+  }
+  function toast(msg){
+    if(!tip)return;
+    tip.textContent=msg;tip.classList.add('show');
+    clearTimeout(tipTimer);
+    tipTimer=setTimeout(function(){tip.classList.remove('show')},1700);
+  }
+  function renderPicker(){
+    if(!grid)return;
+    var h='',i;
+    for(i=0;i<B.length;i++){
+      var b=B[i];
+      h+='<button class="biome-item'+(b===cur?' on':'')+'" data-id="'+b.id+'" type="button">'+
+         '<span class="biome-sw" style="background:'+swatch(b)+'"></span>'+
+         '<span class="biome-tx"><b>'+b.icon+' '+b.name+'</b><small>'+b.desc+'</small></span>'+
+         '<span class="biome-ok">✓</span></button>';
+    }
+    grid.innerHTML=h;
+    var c=document.getElementById('biomeCur');
+    if(c)c.textContent=cur.icon+' '+cur.name;
+  }
+  function openPicker(){
+    if(!modal)return;
+    renderPicker();modal.hidden=false;
+    if(document.body&&document.body.classList)document.body.classList.add('no-scroll');
+  }
+  function closePicker(){
+    if(modal)modal.hidden=true;
+    if(document.body&&document.body.classList)document.body.classList.remove('no-scroll');
+  }
+  function find(id){
+    for(var i=0;i<B.length;i++)if(B[i].id===id)return B[i];
+    return null;
+  }
+  function setBiome(id,quiet){
+    var b=find(id);if(!b)return;
+    cur=b;idx=B.indexOf(b);
+    try{localStorage.setItem('mc-scene-biome',b.id);}catch(e){}
+    gradCache=null;gradKey='';lastVeil='';
+    if(tint)tint.style.background=rgb(b.tint,b.tintA);
+    var l=document.getElementById('biomeToggleLabel');
+    if(l)l.textContent=b.icon+' '+b.name;
+    var c=document.getElementById('biomeCur');
+    if(c)c.textContent=b.icon+' '+b.name;
+    if(modal&&!modal.hidden)renderPicker();
+    if(W){buildScene();buildStatic();draw();}
+    if(!quiet){
+      if(!reduce&&canvas.style){
+        canvas.style.transition='none';canvas.style.opacity='.4';
+        setTimeout(function(){
+          canvas.style.transition='opacity .55s var(--ease, ease)';canvas.style.opacity='1';
+        },30);
+      }
+      toast(b.icon+' 环境已切换 · '+b.name);
+    }
+  }
+  function next(d){setBiome(B[(idx+(d||1)+B.length)%B.length].id);}
+  function setMode(m){
+    mode=m;
+    var l=document.getElementById('sceneToggleLabel');
+    if(l)l.textContent=['◐ 自动日光','☀ 明媚正午','◑ 暖色夕照'][m];
+    if(W)draw();
+  }
+  function buildUI(){
+    var st=document.createElement('style');
+    st.textContent=CSS;
+    if(document.head)document.head.appendChild(st);
+
+    var toggle=document.getElementById('sceneToggle');
+    var btn=document.createElement('button');
+    btn.className='cmdk-trigger biome-trigger';btn.id='biomeToggle';
+    btn.title='打开环境选择器，也可按 B 键快速轮换';
+    btn.setAttribute('aria-label','切换环境风格');
+    btn.innerHTML='<span id="biomeToggleLabel">✿ 樱花林</span><kbd>B</kbd>';
+    if(toggle&&toggle.parentNode)toggle.parentNode.insertBefore(btn,toggle);
+    btn.addEventListener('click',openPicker);
+    if(toggle)toggle.addEventListener('click',function(){setMode((mode+1)%3);});
+
+    modal=document.createElement('div');
+    modal.className='biome-modal';modal.id='biomeModal';modal.hidden=true;
+    modal.innerHTML=
+      '<div class="biome-backdrop" data-biome-close></div>'+
+      '<div class="biome-card" role="dialog" aria-modal="true" aria-label="切换环境风格">'+
+        '<div class="biome-hd"><div><strong>环境风格<span class="biome-count">'+B.length+' 种</span></strong>'+
+        '<small>BIOME SELECTOR · 即时切换</small></div>'+
+        '<button class="biome-x" id="biomeClose" aria-label="关闭" type="button">✕</button></div>'+
+        '<div class="biome-grid" id="biomeGrid"></div>'+
+        '<div class="biome-ft"><span>当前 <b id="biomeCur">—</b></span>'+
+        '<span>B 下一个 · Shift B 上一个 · S 光线 · Esc 关闭</span></div>'+
+      '</div>';
+    document.body.appendChild(modal);
+    grid=document.getElementById('biomeGrid');
+    grid.addEventListener('click',function(e){
+      var it=e.target&&e.target.closest?e.target.closest('.biome-item'):null;
+      if(it)setBiome(it.getAttribute('data-id'));
+    });
+    modal.addEventListener('click',function(e){
+      if(!e.target)return;
+      if((e.target.hasAttribute&&e.target.hasAttribute('data-biome-close'))||e.target.id==='biomeClose')closePicker();
+    });
+
+    tint=document.createElement('div');tint.id='sceneTint';
+    tint.style.cssText='position:fixed;inset:0;z-index:0;pointer-events:none;transition:background .8s linear';
+    if(veil&&veil.parentNode)veil.parentNode.insertBefore(tint,veil.nextSibling);
+    else document.body.appendChild(tint);
+
+    tip=document.createElement('div');tip.id='sceneToast';
+    document.body.appendChild(tip);
+
+    var fab=document.createElement('button');
+    fab.className='biome-fab';fab.id='biomeFab';fab.type='button';
+    fab.title='切换环境风格（B 键）';
+    fab.setAttribute('aria-label','切换环境风格');
+    fab.innerHTML='◈';
+    fab.addEventListener('click',openPicker);
+    document.body.appendChild(fab);
+
+    window.addEventListener('storage',function(e){
+      if(e&&e.key==='mc-scene-biome'&&e.newValue&&e.newValue!==cur.id)setBiome(e.newValue,true);
+    });
+
+    document.addEventListener('keydown',function(e){
+      if(!e.key)return;
+      if(e.key==='Escape'&&modal&&!modal.hidden){closePicker();return;}
+      var tag=(document.activeElement&&document.activeElement.tagName)||'';
+      if(/INPUT|TEXTAREA/.test(tag)||e.ctrlKey||e.metaKey||e.altKey)return;
+      var k=e.key.toLowerCase();
+      if(k==='b'){e.preventDefault();next(e.shiftKey?-1:1);}
+      else if(k==='s'){e.preventDefault();setMode((mode+1)%3);}
+    });
+
+    window.MCScene={
+      list:B.map(function(b){return {id:b.id,name:b.name,icon:b.icon,desc:b.desc};}),
+      get:function(){return cur.id;},
+      set:function(id){setBiome(id);},
+      next:next,open:openPicker,close:closePicker,
+      light:function(){return mode;},setLight:setMode
+    };
+  }
+
+  /* ---------------- boot ---------------- */
+  time=CYCLE*.25;
+  buildUI();
+  var saved=null;
+  try{saved=localStorage.getItem('mc-scene-biome');}catch(e){}
+  setBiome(saved||B[0].id,true);
+  resize();
+  start();
+
+  document.addEventListener('visibilitychange',function(){document.hidden?stop():start();});
+  window.addEventListener('resize',function(){
+    if(rafResize)cancelAnimationFrame(rafResize);
+    rafResize=requestAnimationFrame(function(){rafResize=null;resize();});
+  });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LiteCraft 使用说明 · 绿色整合包</title>
+<style>
+  :root{
+    --bg:#f6f7f9; --card:#ffffff; --ink:#1c2430; --muted:#5d6b7c;
+    --line:#e3e8ef; --accent:#2f7d4f; --accent-soft:#e9f5ed;
+    --blue:#2b6cb0; --blue-soft:#eaf2fb; --warn:#a8641b; --warn-soft:#fdf3e4;
+    --code:#f1f4f8; --radius:14px;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;padding:0 20px 64px;background:var(--bg);color:var(--ink);
+       font:15px/1.75 -apple-system,"Segoe UI","Microsoft YaHei","PingFang SC",sans-serif}
+  .wrap{max-width:900px;margin:0 auto}
+  header{padding:46px 0 30px;border-bottom:1px solid var(--line);margin-bottom:30px}
+  .logo{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+  .cube{width:46px;height:46px;border-radius:11px;flex:none;
+        background:linear-gradient(#7fbf5a 0 33%,#6aa348 33% 36%,#8a6242 36% 100%);
+        box-shadow:inset 0 -6px 0 rgba(0,0,0,.12),0 3px 10px rgba(0,0,0,.12)}
+  h1{font-size:29px;margin:0;letter-spacing:.5px}
+  .sub{color:var(--muted);margin:6px 0 0;font-size:14px}
+  .tags{margin-top:18px;display:flex;gap:8px;flex-wrap:wrap}
+  .tag{font-size:12px;padding:5px 11px;border-radius:999px;background:var(--accent-soft);
+       color:var(--accent);border:1px solid #cde8d7;font-weight:600}
+  .tag.b{background:var(--blue-soft);color:var(--blue);border-color:#d3e3f6}
+  h2{font-size:20px;margin:38px 0 14px;padding-left:12px;border-left:4px solid var(--accent)}
+  h3{font-size:16px;margin:22px 0 8px}
+  p{margin:9px 0}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+        padding:18px 22px;margin:14px 0;box-shadow:0 1px 3px rgba(20,30,50,.04)}
+  .steps{counter-reset:s;display:grid;gap:12px}
+  .step{counter-increment:s;display:flex;gap:14px;align-items:flex-start;
+        background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px 18px}
+  .step::before{content:counter(s);flex:none;width:28px;height:28px;border-radius:50%;
+        background:var(--accent);color:#fff;font-weight:700;display:grid;place-items:center;font-size:14px}
+  .step b{display:block;margin-bottom:2px}
+  .step span{color:var(--muted);font-size:14px}
+  code{background:var(--code);padding:2px 6px;border-radius:5px;font-size:13px;
+       font-family:"Cascadia Code",Consolas,monospace;word-break:break-all}
+  table{width:100%;border-collapse:collapse;margin:12px 0;background:var(--card);
+        border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;font-size:14px}
+  th,td{padding:10px 13px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+  th{background:#f0f3f7;font-weight:600;color:var(--muted)}
+  tr:last-child td{border-bottom:none}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
+  .feat{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:14px 16px}
+  .feat b{display:block;margin-bottom:3px;color:var(--accent)}
+  .feat span{font-size:13.5px;color:var(--muted)}
+  .note{background:var(--warn-soft);border:1px solid #f0dcbb;border-left:4px solid var(--warn);
+        border-radius:8px;padding:12px 16px;margin:14px 0;font-size:14px}
+  .note b{color:var(--warn)}
+  ul{padding-left:22px;margin:8px 0}li{margin:5px 0}
+  details{background:var(--card);border:1px solid var(--line);border-radius:10px;
+          padding:10px 16px;margin:9px 0}
+  summary{cursor:pointer;font-weight:600;font-size:14.5px}
+  details p,details ul{font-size:14px;color:var(--muted)}
+  .tree{background:#1e2732;color:#d8e2ec;border-radius:10px;padding:16px 18px;
+        font:13px/1.65 "Cascadia Code",Consolas,monospace;white-space:pre;overflow-x:auto}
+  footer{margin-top:44px;padding-top:20px;border-top:1px solid var(--line);
+         color:var(--muted);font-size:13px;text-align:center}
+  @media print{body{background:#fff;padding:0}.card,.step,.feat,table{box-shadow:none}
+               h2{break-after:avoid}details{break-inside:avoid}.tree{background:#f4f6f8;color:#222}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <div class="logo">
+    <div class="cube"></div>
+    <div>
+      <h1>LiteCraft 使用说明</h1>
+      <p class="sub">PCL2 风格的轻量 Minecraft 下载 / 启动器 · 绿色整合包</p>
+    </div>
+  </div>
+  <div class="tags">
+    <span class="tag">无需安装 Node</span>
+    <span class="tag">内置 Java 21</span>
+    <span class="tag b">零第三方依赖</span>
+    <span class="tag b">纯本地运行</span>
+    <span class="tag b">可整个文件夹搬走</span>
+  </div>
+</header>
+
+<h2>一、这是什么</h2>
+<div class="card">
+  <p>LiteCraft 是一个<strong>本地运行的 Minecraft 下载与启动器</strong>：界面仿 PCL2 的习惯组织（左侧导航、底部大启动按钮、右侧日志抽屉），但只用一个 Node 进程 + 原生 HTML/CSS/JS，不装数据库、不装框架、不联网上报。</p>
+  <p>这个整合包把<strong>程序、Node 运行时、Java 21 运行时</strong>全部打包在一起，解压后不需要在电脑上安装任何东西，也不需要 <code>npm install</code>。</p>
+  <div class="note"><b>注意：</b>包里<strong>不含游戏本体</strong>。Minecraft 客户端与资源文件需要在启动器里点「下载游戏」后，由启动器从 Mojang 官方服务器下载（需要联网，几百 MB）。</div>
+</div>
+
+<h2>二、三步开始</h2>
+<div class="steps">
+  <div class="step"><div><b>解压整个文件夹</b><span>放到你喜欢的位置，建议用户目录（如 <code>D:\Games\LiteCraft-Portable</code>）。不要放进 <code>C:\Program Files</code> 等需要管理员权限的目录，也不要放在中文+空格混排的极深路径下。</span></div></div>
+  <div class="step"><div><b>双击「安装到桌面.bat」</b><span>会生成桌面快捷方式（草方块图标）和一个备用的 <code>LiteCraft.cmd</code>。窗口显示 <code>Done</code> 即完成。</span></div></div>
+  <div class="step"><div><b>双击桌面上的「LiteCraft 启动器」</b><span>会打开一个<strong>没有地址栏、没有标签栏</strong>的独立窗口，就像 PCL2 那样。首次启动会自动拉起本地服务，稍等几秒即可。</span></div></div>
+</div>
+<p style="font-size:14px;color:var(--muted)">不想装桌面图标？直接双击根目录的 <code>直接启动.bat</code>。想移除桌面图标？双击 <code>卸载桌面入口.bat</code>（<strong>只删两个桌面入口，不会删除程序文件</strong>）。</p>
+<p style="font-size:14px;color:var(--muted)"><b>启动画面</b>：打开时会先播放约 3 秒的动态草方块 Logo —— 方块弹入并轻轻浮动、像素粒子上升、顶面高光扫过、底部进度条走满，随后画面淡出进入主界面。点击画面或按 <code>Esc</code> 可跳过；同一窗口内刷新不会重播，重新打开窗口才会。想随时预览，在浏览器打开 <code>http://127.0.0.1:17890/?splash=1</code>。</p>
+
+<h2>手机版：安卓手机独立运行 Java 版（不依赖电脑）</h2>
+<p style="font-size:14px;color:var(--accent)"><b>现在最省事的做法：</b>直接装同一层「手机安装包」文件夹里的 <code>LiteCraft-内置JRE.apk</code>（内置 Java 运行时）。打开就是 LiteCraft 自己的界面：版本列表里点「下载」就开始下载、下完自动启动；点「启动」时如果还没下完，会先下载再自动进游戏，不用点第二次。引擎自带的启动器界面不会出现；正版登录也在 App 内完成。启动闪退或卡在「准备运行环境」时，设置页「诊断与界面」里有「检查运行环境 / 重新解压运行环境」，不用重装 APK。老 GPU（只支持 Vulkan 1.0 的机型）建议玩 1.20.1 等版本，MC 26.x 需要 Vulkan 1.2。下面这套「网页版 + PojavLauncher」是<strong>不装 APK 时的备选方案</strong>，两种都能用。</p>
+<p style="font-size:14px;color:var(--muted)">LiteCraft 在手机上是一个<strong>完全独立运行</strong>的网页应用（PWA），<strong>整条链路都不需要电脑</strong>：在手机浏览器里「添加到主屏幕」后，桌面出现 LiteCraft 图标，点开即<strong>无地址栏、全屏</strong>，体验与网易版一致；手机端<strong>直连</strong> Mojang / Modrinth / Fabric·Quilt 官方接口，自己挑版本、挑模组、搭整合包；最后一键导出 <strong>.mrpack</strong> 整合包文件，用手机上的 <strong>PojavLauncher</strong> 导入，就能在<strong>手机本地</strong>真正启动 Java 版 Minecraft（安卓 + 内置 OpenJDK + 手机 GPU）。</p>
+<p style="font-size:14px;color:var(--muted)"><b>第一步：把 LiteCraft 装成手机 App（只用一次）</b></p>
+<ol style="font-size:14px;color:var(--text)">
+  <li>让手机能打开 LiteCraft 的网址（任选其一）：把本包 <code>LiteCraft\public\</code> 整个文件夹托管到任意静态空间（GitHub Pages / 对象存储 / 自己的服务器均可）；或在同一 WiFi 下先用电脑打开启动器，手机访问控制台显示的「手机访问」地址（<code>http://192.168.x.x:17890/?phone=1</code>）——<strong>这步只是为拿到网页版，装完即不再需要电脑</strong>。出于安全考虑，局域网设备只能获取页面，不能操作电脑上的启动器。</li>
+  <li>手机浏览器（安卓 Chrome / Edge 等）打开后，点右上角菜单（⋮）→「添加到主屏幕」→ 名称填 <code>LiteCraft</code>。</li>
+  <li>桌面生成图标，点开即全屏独立运行。打开后顶部会有「装成手机 App」提示。</li>
+</ol>
+<p style="font-size:14px;color:var(--muted)">注意：手机端是<strong>纯前端</strong>模式，不经过电脑上的 LiteCraft 服务，所以装好之后选版本、下模组、生成整合包，<strong>都不需要电脑开机、不需要同一 WiFi</strong>。局域网访问时电脑服务只回静态页面，手机会自动进入手机界面；若仍显示电脑界面，可在网址末尾加 <code>?phone=1</code> 强制手机模式。</p>
+<p style="font-size:14px;color:var(--muted)"><b>第二步：在手机上搭好整合包</b></p>
+<ol style="font-size:14px;color:var(--text)">
+  <li>首页点某个版本的「选为基准」（如 <code>1.20.1</code>）。</li>
+  <li>点右下角「我的整合包」浮动按钮（📦），选加载器 <code>Fabric</code> 或 <code>Quilt</code>，会自动取最新稳定版。</li>
+  <li>去「资源下载」搜模组（如 Fabric API），点开卡片 → 下载，模组会进入「我的整合包」清单。</li>
+  <li>在「我的整合包」里点「生成整合包」，浏览器会下载一个 <code>xxx.mrpack</code> 文件。</li>
+</ol>
+<p style="font-size:14px;color:var(--muted)"><code>.mrpack</code> 是 Modrinth 标准整合包格式：里面只是版本 / 加载器 / 模组的清单与下载地址，体积小、可分享、可二次导入。</p>
+<p style="font-size:14px;color:var(--muted)"><b>第三步：用 PojavLauncher 在手机上运行</b></p>
+<ol style="font-size:14px;color:var(--text)">
+  <li>在安卓手机上安装 <strong>PojavLauncher</strong>（F-Droid 或 GitHub 官方发布，免费开源）。</li>
+  <li>用手机文件管理器找到刚下载的 <code>xxx.mrpack</code>，选「用 PojavLauncher 打开」（或在 PojavLauncher 内导入 <code>.mrpack</code>）。</li>
+  <li>PojavLauncher 会<strong>自动下载</strong>游戏本体、全部 library / asset 与模组，装配好 Fabric / Quilt 加载器，然后启动 Java 版 Minecraft。</li>
+  <li>之后在 PojavLauncher 里直接点这个版本就能玩，无需再走 LiteCraft。</li>
+</ol>
+<p style="font-size:14px;color:var(--muted)"><b>说明与限制：</b>手机上的 LiteCraft 只负责「挑选 + 打包」，真正的 library / 资源下载与 JVM 启动由 <strong>PojavLauncher</strong> 完成——这正是它能在手机上独立跑 MC 的原因，也因此它<strong>只在安卓</strong>上可用（iOS 目前没有 PojavLauncher）。所有数据来自 Mojang / Modrinth / Fabric·Quilt 官方公开接口；LiteCraft 只生成一份打包清单，<strong>绝不下载游戏文件、不预置任何 Mod</strong>。若想让浏览器自动弹出「安装」按钮，可将 LiteCraft 用 HTTPS 对外发布（进阶用法）。</p>
+
+<h2>三、包里有什么</h2>
+<table>
+  <tr><th>位置</th><th>说明</th></tr>
+  <tr><td><code>LiteCraft\bin\node.exe</code></td><td>内置 Node.js 22 运行时，电脑上不必安装 Node</td></tr>
+  <tr><td><code>LiteCraft\runtime\java\21\</code></td><td>内置 Eclipse Temurin JRE 21.0.13，绿色解压，不写注册表</td></tr>
+  <tr><td><code>LiteCraft\server.js</code> 等</td><td>启动器后端：版本下载、Java 安装、启动命令、模组、配置、SSE 推送</td></tr>
+  <tr><td><code>LiteCraft\public\</code></td><td>前端界面（原生 HTML/CSS/JS，无框架无构建）</td></tr>
+  <tr><td><code>LiteCraft\LiteCraft.ico</code></td><td>草方块图标，桌面快捷方式使用</td></tr>
+  <tr><td><code>使用说明.html / .md</code></td><td>本文档（HTML 版可直接双击或打印）</td></tr>
+  <tr><td><code>第三方组件与许可.txt</code></td><td>随附开源组件的许可与来源说明</td></tr>
+</table>
+
+<h2>四、功能一览</h2>
+<div class="grid">
+  <div class="feat"><b>版本下载</b><span>拉取 Mojang 官方版本清单（正式版 / 快照 / 远古版），支持搜索、BMCLAPI 国内镜像（版本 JSON、资源索引、依赖库同样走镜像，失败自动回退官方）、并发下载（重复点击会被拦下）、逐文件 SHA1 校验、断点续传、实时速度与进度、随时取消。</span></div>
+  <div class="feat"><b>启动游戏</b><span>自动解析新旧版本的 JVM / 游戏参数、按平台过滤 rules、拼接 classpath、处理 natives，拉起 Java 进程并把日志实时回传界面；窗口宽高与「全屏启动」按设置真正传给游戏。</span></div>
+  <div class="feat"><b>Java 自动安装</b><span>按游戏版本自动匹配 Java 主版本，缺哪个就自动下载哪个，装完自动接着启动游戏，全程无需手动干预。</span></div>
+  <div class="feat"><b>版本与模组管理</b><span>已安装版本切换 / 删除、版本隔离、本地 mods 文件夹的启用 / 禁用 / 删除。</span></div>
+  <div class="feat"><b>下载模组</b><span>接入 Modrinth，按 MC 版本与加载器筛选、搜索，自动带上必需依赖（如 Fabric API），并发下载并校验 SHA1 / SHA512。</span></div>
+  <div class="feat"><b>下载整合包</b><span>解析 <code>.mrpack</code>，自动装好全部模组、配置覆盖与所需游戏本体，创建独立实例；Fabric / Quilt 加载器自动装配成可直接启动的版本。</span></div>
+  <div class="feat"><b>启动设置</b><span>内存、JVM 参数、窗口尺寸、全屏启动、游戏目录、Java 路径、下载并发、下载源、浅色 / 深色主题。</span></div>
+  <div class="feat"><b>无 Java 兜底</b><span>可复制完整启动命令，或导出 <code>.bat</code> + <code>.ps1</code> 独立启动脚本，装好 Java 后双击即可运行。</span></div>
+</div>
+
+<h2>五、模组与整合包下载</h2>
+<p>侧栏「<strong>资源下载</strong>」接入 Modrinth 公开 API，数据源为创作者自行上传并公开分发的文件，本包<strong>不预置</strong>任何模组或整合包内容。</p>
+<div class="grid">
+  <div class="feat"><b>模组怎么装</b><span>先在「下载游戏」安装并选中一个版本 → 资源下载 → 下载模组 → 搜索或浏览 → 点开卡片选择对应 MC 版本 / 加载器的文件 → 下载。文件会落到所选版本的 <code>mods</code> 文件夹，勾选「同时安装必需依赖」会自动补齐前置模组。</span></div>
+  <div class="feat"><b>整合包怎么装</b><span>切到「下载整合包」→ 点开卡片选择版本 → 安装。启动器解析 <code>.mrpack</code> 索引，下载全部模组与 overrides 配置，补齐所需 Minecraft 本体，并在 <code>versions\pack-xxx</code> 创建独立实例（存档、模组、配置互不干扰）。装完自动设为当前版本，点「启动游戏」即可。</span></div>
+</div>
+<table>
+  <tr><th>整合包加载器</th><th>启动器行为</th></tr>
+  <tr><td>Fabric / Quilt</td><td><strong style="color:var(--accent)">自动装配</strong>：从官方 Meta 接口取加载器版本 JSON，与原版参数合并，生成可直接启动的版本</td></tr>
+  <tr><td>Forge / NeoForge</td><td>完整安装全部模组与配置，但加载器需按实例目录里的 <code>需要安装加载器.txt</code> 用官方安装器补装</td></tr>
+  <tr><td>无加载器（纯原版整合包）</td><td>生成可启动的原版版本，直接加载资源包 / 数据包</td></tr>
+</table>
+<p style="font-size:14px;color:var(--muted)">下载进度、速度、当前文件、失败数与取消按钮都在资源下载页顶部；已安装的整合包会列在页面底部，可设为当前版本、打开实例目录或删除（删除会同时清掉该实例的存档与配置）。不同模组的版权归各自作者，使用请遵守其 Modrinth 页面标注的许可。</p>
+
+<h2>五点五、账号：离线登录 / 正版登录</h2>
+<p>设置页最上面是「<strong>账户</strong>」卡片，右上角「登录 / 切换」打开登录弹窗，里面两个标签页：</p>
+<div class="grid">
+  <div class="feat"><b>离线登录</b><span>玩家名 3-16 位字母 / 数字 / 下划线。可玩单机、装模组、开存档；进不了正版验证的服务器（这是微软那边的限制）。</span></div>
+  <div class="feat"><b>正版登录（微软账号）</b><span>点「打开微软登录页」→ 用系统浏览器登录自己的微软账号 → 登录完成后地址栏跳到 <code>https://login.live.com/oauth20_desktop.srf?code=...</code>（页面空白属正常）→ 把整条地址复制粘贴回启动器 → 「完成登录」。成功后账户卡片显示绿色「正版」，启动时带上正版凭据。</span></div>
+</div>
+<p>正版凭据约 24 小时过期：点「启动」时会先用 refresh token 自动续期，续期失败会提示重新登录。整个过程只转发微软官方授权流程，不提供任何账号验证绕过。账号信息仅保存在本机 <code>config.json</code>（其中的 accessToken / refreshToken 属于敏感信息，不要把这个文件发给别人）。</p>
+<p>安卓端有同样的两种登录方式，区别是正版登录直接在 App 内弹出微软官方页面，登录完自动回来，不需要复制地址。</p>
+
+<h2>六、Java 是怎么匹配的</h2>
+<p>启动器读取版本元数据里的 <code>javaVersion.majorVersion</code>，缺失时按版本号推断：</p>
+<table>
+  <tr><th>Minecraft 版本</th><th>需要的 Java</th><th>本包是否已内置</th></tr>
+  <tr><td>1.16.5 及以下</td><td>Java 8</td><td>首次启动时自动下载</td></tr>
+  <tr><td>1.17</td><td>Java 16</td><td>首次启动时自动下载</td></tr>
+  <tr><td>1.18 ~ 1.20</td><td>Java 17</td><td>首次启动时自动下载</td></tr>
+  <tr><td>1.21 ~ 1.21.x</td><td>Java 21</td><td><strong style="color:var(--accent)">已内置，开箱即用</strong></td></tr>
+  <tr><td>26.x 等更新版本</td><td>Java 25 或更高</td><td>首次启动时自动下载</td></tr>
+</table>
+<p style="font-size:14px;color:var(--muted)">自动下载的 JRE 来自清华 Adoptium 镜像（失败自动回退官方源），解压到程序目录的 <code>runtime\java\&lt;版本&gt;</code>，绿色免安装；可在「设置 → Java 环境」查看、手动安装或关闭自动安装。</p>
+
+<h2>七、常见问题</h2>
+<details><summary>双击桌面图标没反应 / 打不开</summary>
+  <ul>
+    <li>先双击根目录的 <code>直接启动.bat</code>，能开说明程序没问题，只需重新运行一次 <code>安装到桌面.bat</code>。</li>
+    <li>若安全软件（如 360）拦截脚本，选择「允许」；本包不使用 WScript / COM / PowerShell，只调用 <code>cmd.exe</code> 与自带的 <code>node.exe</code>。</li>
+    <li>实在不行，直接在浏览器打开 <code>http://127.0.0.1:17890</code>（需先运行一次「直接启动.bat」）。</li>
+  </ul>
+</details>
+<details><summary>出现一个最小化的黑色控制台窗口</summary>
+  <p>那是 <code>LiteCraft Service</code>，即后台服务本体。<strong>不要关闭它</strong>，关掉就等于退出服务，界面会连不上。主界面是另一个无地址栏的独立窗口。</p>
+</details>
+<details><summary>提示端口被占用 / 17890 冲突</summary>
+  <p>说明已有一个 LiteCraft 服务在运行（直接复用即可）。若需换端口，可在程序目录执行 <code>bin\node.exe server.js 17891</code>，并在同目录放一个内容为 <code>17891</code> 的 <code>port.txt</code>。</p>
+</details>
+<details><summary>把文件夹搬到别的位置后桌面图标失效</summary>
+  <p>桌面快捷方式记录的是绝对路径。搬动后重新双击一次 <code>安装到桌面.bat</code> 即可。程序目录内的脚本使用 <code>%~dp0</code> 自定位，本身不受影响。</p>
+</details>
+<details><summary>页面能开，但点「启动游戏」没反应</summary>
+  <ul><li>先在「下载游戏」里下载并选中一个版本，界面初始是空的、不含任何预装版本。</li>
+  <li>检查「设置 → Java 环境」是否显示已就绪；缺失时开启「自动安装 Java」。</li>
+  <li>打开右侧日志抽屉查看具体报错；若提示文件不完整，在下载页点该版本的「补全 / 重装」。</li></ul>
+</details>
+<details><summary>搜不到模组 / 版本列表是空的</summary>
+  <ul><li>把「全部 MC 版本」和「全部加载器」改成「全部」再搜；筛选条件过窄时很多项目会被过滤掉。</li>
+  <li>Modrinth 是境外服务，搜索或下载失败时稍后重试；已完整下载的文件再次点安装会自动跳过。</li>
+  <li>模组需要对应的 Forge / Fabric 加载器才会生效；只把 jar 放进 <code>mods</code> 而没装加载器，游戏仍会按原版启动。</li></ul>
+</details>
+<details><summary>整合包装好了，但启动报错 / 提示缺少加载器</summary>
+  <p>先看资源下载页底部该整合包有没有「<strong>需手动装加载器</strong>」标记。Forge / NeoForge 官方安装器会把加载器装到指定游戏目录，安装时把游戏目录指向实例目录即可，路径写在实例内的 <code>需要安装加载器.txt</code>。Fabric / Quilt 整合包由启动器自动装配，通常不需要这一步。</p>
+</details>
+<details><summary>能不能上正版服务器 / 有没有 Mod</summary>
+  <p>本启动器<strong>不提供任何绕过正版验证的能力</strong>。设置页顶部「账户」卡片右上角「登录 / 切换」提供两种方式：<strong>离线登录</strong>（填个名字即可，适用于单机与局域网）与<strong>正版登录</strong>（用自己购买的微软账号）。要用正版服务器就用正版登录，启动器会走微软官方 OAuth，凭据约 24 小时过期、点启动时自动续期。电脑端的流程是：点「打开微软登录页」→ 浏览器登录 → 地址栏跳到 <code>login.live.com/oauth20_desktop.srf?code=...</code>（页面空白属正常）→ 把整条地址粘回启动器点「完成登录」。本包不预置任何 Mod 或第三方游戏资源，但可在「资源下载」里由用户自行选择下载。</p>
+</details>
+
+<h2>八、目录结构</h2>
+<div class="tree">LiteCraft-Portable/
+├─ 使用说明.html              ← 本文档
+├─ 使用说明.md                ← 纯文本版
+├─ README.txt                 ← 三步快速开始
+├─ 安装到桌面.bat             ← 创建桌面快捷方式
+├─ 直接启动.bat               ← 不装桌面，直接运行
+├─ 卸载桌面入口.bat           ← 只清理桌面两个入口
+├─ 第三方组件与许可.txt
+└─ LiteCraft/
+   ├─ bin\node.exe            ← 内置 Node.js
+   ├─ runtime\java\21\        ← 内置 Temurin JRE 21
+   ├─ lib\                    ← 下载 / 启动 / Java / Modrinth / 整合包模块
+   ├─ public\                 ← 前端界面
+   ├─ cache\                  ← 日志（自动生成）
+   ├─ config.json             ← 个人设置（首次运行生成）
+   ├─ server.js               ← 后端入口
+   ├─ launch.js               ← 桌面启动器
+   ├─ setup-desktop.js        ← 桌面入口生成工具
+   ├─ LiteCraft.cmd / service.cmd
+   └─ LiteCraft.ico</div>
+
+<h2>九、许可与合规</h2>
+<div class="card">
+  <ul>
+    <li><strong>Node.js 22</strong>：MIT License，完整文本见 <code>LiteCraft\LICENSE-Node.txt</code>。</li>
+    <li><strong>Eclipse Temurin JRE 21.0.13</strong>：GPL v2 + Classpath Exception，来自清华 Adoptium 镜像，均为官方原始二进制、未作修改。</li>
+    <li><strong>Minecraft 客户端与资源</strong>：版权归 Mojang Studios / Microsoft 所有，本包不包含任何游戏文件；仅在用户主动选择版本后由启动器从官方服务器下载公开分发的文件。</li>
+    <li><strong>Modrinth 模组与整合包</strong>：运行时按需下载，不随包附带；版权归各自作者 / 上传者，使用须遵守项目页面标注的许可协议。</li>
+    <li>LiteCraft 自身代码为本项目原创，仅供个人学习和使用。</li>
+  </ul>
+</div>
+
+<footer>LiteCraft 轻量 Minecraft 启动器 v1.1.0 · 绿色整合包 · 更新于 2026-11-12<br>本说明为离线单文件文档，可直接打印或另存为 PDF。</footer>
+
+</div>
+</body>
+</html>

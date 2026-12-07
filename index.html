@@ -1,149 +1,18 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>韦祖晖</title>
-  <style>
-    * { margin: 0; padding: 0; box-sizing: border-box; }
-
-    body {
-      background: #0a0a1a;
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      font-family: "Microsoft YaHei", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
-      overflow: hidden;
-    }
-
-    /* 背景大光球 */
-    .bg-ball {
-      position: fixed;
-      border-radius: 50%;
-      filter: blur(100px);
-      pointer-events: none;
-    }
-
-    .bg-ball-1 {
-      width: 500px; height: 500px;
-      background: radial-gradient(circle, rgba(79,172,254,0.25), transparent 70%);
-      top: -150px; left: -100px;
-      animation: move1 10s ease-in-out infinite alternate;
-    }
-
-    .bg-ball-2 {
-      width: 400px; height: 400px;
-      background: radial-gradient(circle, rgba(180,125,255,0.2), transparent 70%);
-      bottom: -100px; right: -80px;
-      animation: move2 12s ease-in-out infinite alternate;
-    }
-
-    @keyframes move1 {
-      from { transform: translate(0, 0); }
-      to   { transform: translate(60px, 80px); }
-    }
-    @keyframes move2 {
-      from { transform: translate(0, 0); }
-      to   { transform: translate(-50px, -60px); }
-    }
-
-    /* 名字容器 */
-    .container {
-      position: relative;
-      z-index: 1;
-      text-align: center;
-    }
-
-    /* 头像圆圈 */
-    .avatar {
-      width: 100px; height: 100px;
-      border-radius: 50%;
-      background: linear-gradient(135deg, #4facfe, #b47dff);
-      display: flex; align-items: center; justify-content: center;
-      font-size: 36px;
-      font-weight: bold;
-      color: white;
-      margin: 0 auto 30px;
-      box-shadow: 0 0 40px rgba(79,172,254,0.4);
-      animation: pulse 3s ease-in-out infinite;
-    }
-
-    @keyframes pulse {
-      0%, 100% { box-shadow: 0 0 40px rgba(79,172,254,0.4); }
-      50%       { box-shadow: 0 0 70px rgba(79,172,254,0.7); }
-    }
-
-    /* 名字大字 */
-    .name {
-      font-size: clamp(48px, 10vw, 80px);
-      font-weight: bold;
-      color: white;
-      letter-spacing: 10px;
-      margin-bottom: 20px;
-      animation: fadeIn 1.5s ease;
-    }
-
-    @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(20px); }
-      to   { opacity: 1; transform: translateY(0); }
-    }
-
-    /* 副标题 */
-    .tagline {
-      font-size: 18px;
-      color: #888;
-      letter-spacing: 4px;
-      animation: fadeIn 2s ease 0.5s both;
-    }
-
-    @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(20px); }
-      to   { opacity: 1; transform: translateY(0); }
-    }
-
-    /* 向下提示 */
-    .arrow {
-      position: absolute;
-      bottom: -80px;
-      left: 50%;
-      transform: translateX(-50%);
-      color: #555;
-      font-size: 14px;
-      letter-spacing: 3px;
-      animation: fadeIn 2s ease 1.5s both, bounce 2s ease-in-out 2.5s infinite;
-    }
-
-    .arrow::after {
-      content: '';
-      display: block;
-      width: 12px; height: 12px;
-      border-right: 2px solid #555;
-      border-bottom: 2px solid #555;
-      transform: rotate(45deg);
-      margin: 8px auto 0;
-    }
-
-    @keyframes bounce {
-      0%, 100% { transform: translateX(-50%) translateY(0); }
-      50%       { transform: translateX(-50%) translateY(6px); }
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>LiteCraft · 轻量 Minecraft 启动器</title>
+<script>
+(function () {
+  var q = location.search || '';
+  var h = location.hash || '';
+  location.replace('launcher.html' + q + h);
+})();
+</script>
+<noscript><meta http-equiv="refresh" content="0;url=launcher.html"></noscript>
 </head>
-<body>
-
-  <!-- 背景 -->
-  <div class="bg-ball bg-ball-1"></div>
-  <div class="bg-ball bg-ball-2"></div>
-
-  <!-- 主体内容 -->
-  <div class="container">
-    <div class="avatar">晖</div>
-    <div class="name">韦 祖 晖</div>
-    <div class="tagline">探索世界 · 记录生活</div>
-    <div class="arrow">向下滚动</div>
-  </div>
-
-</body>
+<body style="background:#1b1220"></body>
 </html>

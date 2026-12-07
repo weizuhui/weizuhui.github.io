@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<script>
+(function () {
+  // 公开托管站（WorkBuddy / GitHub Pages 等）没有本机 API，手机访问 /mobile/ 时直接回下载页；
+  // 本机启动器通过 127.0.0.1 或局域网 IP 提供 /api，保留 PWA 行为。
+  var h = location.hostname;
+  var isLocal = location.protocol === 'file:' || h === 'localhost' || h === '127.0.0.1' || h === '::1' ||
+    /^10\./.test(h) || /^192\.168\./.test(h) || /^172\.(1[6-9]|2[0-9]|3[01])\./.test(h);
+  if (!isLocal) {
+    location.replace('../launcher.html' + (location.search || '') + (location.hash || ''));
+  }
+})();
+</script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#59a52e">
+<title>LiteCraft · 轻量 Minecraft 启动器</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%2359a52e' d='M16 2 30 9v14L16 30 2 23V9z'/%3E%3Cpath fill='%233d7a22' d='M2 9l14 7v14L2 23z'/%3E%3Cpath fill='%232f6119' d='M30 9l-14 7v14l14-7z'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="splash.css">
+</head>
+<body>
+
+<!-- 启动画面：3 秒动态草方块 Logo -->
+<div id="splash" class="splash" role="status" aria-label="LiteCraft 正在启动">
+  <div class="splash-halo"></div>
+  <div class="splash-particles"></div>
+  <div class="splash-center">
+    <div class="sp-cube">
+      <svg class="cube-svg" viewBox="0 0 200 210" aria-hidden="true">
+        <defs>
+          <clipPath id="sp-clip-top"><polygon points="100,26 182,72 100,118 18,72"/></clipPath>
+          <clipPath id="sp-clip-left"><polygon points="18,72 100,118 100,190 18,144"/></clipPath>
+          <clipPath id="sp-clip-right"><polygon points="182,72 100,118 100,190 182,144"/></clipPath>
+        </defs>
+        <ellipse cx="100" cy="197" rx="70" ry="9" fill="rgba(40,80,30,.13)"/>
+        <polygon points="18,72 100,118 100,190 18,144" fill="#8b5a2b"/>
+        <polygon points="182,72 100,118 100,190 182,144" fill="#6d4520"/>
+        <polygon points="100,26 182,72 100,118 18,72" fill="#6ec13c"/>
+        <g clip-path="url(#sp-clip-left)"><g id="sp-px-left"></g></g>
+        <g clip-path="url(#sp-clip-right)"><g id="sp-px-right"></g></g>
+        <g clip-path="url(#sp-clip-top)">
+          <g id="sp-px-top"></g>
+          <rect class="sp-sheen" x="-70" y="20" width="46" height="110" fill="#ffffff"/>
+        </g>
+        <polygon points="100,26 182,72 100,118 18,72" fill="none" stroke="rgba(255,255,255,.28)" stroke-width="1.5"/>
+        <path d="M18 72 100 118 182 72M100 118v72" fill="none" stroke="rgba(30,40,20,.18)" stroke-width="1.4"/>
+      </svg>
+    </div>
+    <h1 class="sp-title">LiteCraft</h1>
+    <p class="sp-sub">轻量 Minecraft 启动器</p>
+    <div class="sp-progress"><div class="sp-bar"></div></div>
+    <div class="sp-status"><span id="sp-phase">正在启动…</span><span class="sp-skip">点击 / Esc 跳过</span></div>
+  </div>
+</div>
+
+<div class="app">
+
+  <!-- 标题栏 -->
+  <header class="titlebar">
+    <div class="brand">
+      <svg class="grass-logo" viewBox="0 0 40 40" aria-hidden="true">
+        <path d="M20 3 37 12.5 20 22 3 12.5z" fill="#6ec13c"/>
+        <path d="M3 12.5 20 22v15L3 27.5z" fill="#8b5a2b"/>
+        <path d="M37 12.5 20 22v15l17-9.5z" fill="#6d4520"/>
+        <path d="M3 12.5 20 22 37 12.5v4L20 26 3 16.5z" fill="#4b9a2c"/>
+        <path d="M9 20.5v5m6-1.5v5m10-5v5m6-7v5" stroke="#4a2d14" stroke-width="1.4" opacity=".55"/>
+      </svg>
+      <div class="brand-text"><b>LiteCraft</b><span>轻量 Minecraft 启动器</span></div>
+    </div>
+    <div class="titlebar-right">
+      <span class="pill" id="pill-source">官方源</span>
+      <span class="pill pill-java" id="pill-java">检测 Java 中…</span>
+      <button class="icon-btn" id="btn-log" title="运行日志"><svg viewBox="0 0 24 24"><path d="M4 5h16M4 10h16M4 15h10M4 20h7"/></svg></button>
+      <button class="icon-btn" id="btn-theme" title="切换主题"><svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z"/></svg></button>
+    </div>
+  </header>
+
+  <div class="body">
+    <!-- 侧栏 -->
+    <aside class="sidebar">
+      <nav id="nav">
+        <button class="nav-item active" data-page="home"><svg viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg><span>主页</span></button>
+        <button class="nav-item" data-page="download"><svg viewBox="0 0 24 24"><path d="M12 3v12m0 0 4-4m-4 4-4-4M4 17v3h16v-3"/></svg><span>下载游戏</span></button>
+        <button class="nav-item" data-page="versions"><svg viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5zM3 12l9 5 9-5M3 16l9 5 9-5"/></svg><span>版本管理</span><em id="nav-count">0</em></button>
+        <button class="nav-item" data-page="mods"><svg viewBox="0 0 24 24"><path d="M10 3h4v2.2a2 2 0 0 1 1.3 1.3H18a2 2 0 0 1 2 2V10h-2v2h2v2.5a2 2 0 0 1-2 2h-2.7a2 2 0 0 1-1.3 1.3V20h-4v-2.2A2 2 0 0 1 8.7 16.5H6a2 2 0 0 1-2-2V12h2v-2H4V8.5a2 2 0 0 1 2-2h2.7A2 2 0 0 1 10 5.2z"/></svg><span>模组管理</span></button>
+        <button class="nav-item" data-page="addons"><svg viewBox="0 0 24 24"><path d="M4 8h16v11H4zM4 8l2-4h12l2 4M9 12h6M12 9v6"/></svg><span>资源下载</span><em class="nav-new">NEW</em></button>
+        <div class="nav-sep"></div>
+        <button class="nav-item" data-page="settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.6 1.6 0 0 0 .3 1.8l.1.1-2.8 2.8-.1-.1a1.6 1.6 0 0 0-1.8-.3 1.6 1.6 0 0 0-1 1.5V21h-4v-.2a1.6 1.6 0 0 0-1-1.5 1.6 1.6 0 0 0-1.8.3l-.1.1-2.8-2.8.1-.1a1.6 1.6 0 0 0 .3-1.8 1.6 1.6 0 0 0-1.5-1H3v-4h.2a1.6 1.6 0 0 0 1.5-1 1.6 1.6 0 0 0-.3-1.8l-.1-.1 2.8-2.8.1.1a1.6 1.6 0 0 0 1.8.3 1.6 1.6 0 0 0 1-1.5V3h4v.2a1.6 1.6 0 0 0 1 1.5 1.6 1.6 0 0 0 1.8-.3l.1-.1 2.8 2.8-.1.1a1.6 1.6 0 0 0-.3 1.8 1.6 1.6 0 0 0 1.5 1H21v4h-.2a1.6 1.6 0 0 0-1.4 1z"/></svg><span>设置</span></button>
+      </nav>
+
+      <div class="side-bottom">
+        <div class="account" id="side-account">
+          <div class="avatar" id="avatar">P</div>
+          <div class="account-info"><b id="account-name">Player</b><span id="account-type">离线账户 · 单击登录</span></div>
+        </div>
+        <div class="side-tip" id="side-tip">轻量 · 零依赖 · 本地运行</div>
+      </div>
+    </aside>
+
+    <!-- 主内容 -->
+    <main class="content">
+
+      <!-- 安装到手机提示（移动端显示）：像网易版一样「添加到主屏幕」 -->
+      <div id="install-banner" class="install-banner" hidden>
+        <svg class="ib-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2.4" width="12" height="19.2" rx="3" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M11 18.4h2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><path d="M12 6.2v5M9.5 8.7h5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+        <div class="ib-text"><b>装成手机 App</b><span>在浏览器菜单选「添加到主屏幕」，以后点图标即可全屏打开，像网易版一样。</span></div>
+        <button class="btn primary sm" id="btn-install">添加</button>
+        <button class="icon-btn ib-x" id="btn-install-x" aria-label="关闭">✕</button>
+      </div>
+
+      <!-- 手机独立模式横幅：无需电脑，导出 .mrpack 交给 PojavLauncher 运行 -->
+      <div id="phone-mode-banner" class="phone-mode-banner" hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 2h10a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zm0 14h10v4H7z"/></svg>
+        <div><b>手机独立模式</b><span>选好版本和模组，生成 <code>.mrpack</code> 后用手机上的 <b>PojavLauncher</b> 打开即可运行 —— 全程不需要电脑。</span></div>
+        <button class="icon-btn" id="btn-phone-banner-x" aria-label="关闭">✕</button>
+      </div>
+
+      <!-- 主页 -->
+      <section class="page active" id="page-home">
+        <div class="java-banner" id="java-banner" hidden>
+          <div class="jb-icon">☕</div>
+          <div class="jb-text"><b id="jb-title">正在自动安装 Java…</b><span id="jb-msg">首次运行会自动下载对应版本的 Java 运行时</span></div>
+          <div class="jb-progress"><div class="jb-bar"><i id="jb-fill"></i></div><span id="jb-pct">0%</span></div>
+        </div>
+        <div class="hero">
+          <div class="hero-left">
+            <div class="greeting" id="greeting">你好，Player</div>
+            <h1>准备好进入世界了吗？</h1>
+            <p>选择一个版本，点击启动。LiteCraft 会帮你把下载、依赖与启动参数都处理好。</p>
+            <div class="hero-tags"><span>官方版本清单</span><span>SHA1 校验</span><span>并发下载</span><span>版本隔离</span></div>
+          </div>
+          <div class="hero-cube" aria-hidden="true">
+            <svg viewBox="0 0 200 170">
+              <defs><linearGradient id="g1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8bd45a"/><stop offset="1" stop-color="#4f9c2d"/></linearGradient></defs>
+              <path d="M100 12 182 55 100 98 18 55z" fill="url(#g1)"/>
+              <path d="M18 55 100 98v64L18 119z" fill="#8b5a2b"/>
+              <path d="M182 55 100 98v64l82-43z" fill="#6b4420"/>
+              <path d="M18 55 100 98 182 55v12l-82 43-82-43z" fill="#3f8424" opacity=".85"/>
+              <g stroke="#4a2d14" stroke-width="2" opacity=".35" stroke-linecap="round">
+                <path d="M40 84v16M60 95v16M40 112v14M60 124v12M140 95v16M160 84v16M140 124v12M160 112v14"/>
+              </g>
+              <g fill="#3f8424" opacity=".5"><path d="M100 12 182 55l-20 10-62-33z"/></g>
+            </svg>
+          </div>
+        </div>
+
+        <div class="stat-row">
+          <div class="stat-card" data-go="versions"><div class="stat-icon blue"><svg viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5zM3 12l9 5 9-5"/></svg></div><div><b id="stat-versions">0</b><span>已安装版本</span></div></div>
+          <div class="stat-card" data-go="mods"><div class="stat-icon green"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg></div><div><b id="stat-mods">0</b><span>本地模组</span></div></div>
+          <div class="stat-card" data-go="download"><div class="stat-icon orange"><svg viewBox="0 0 24 24"><path d="M12 3v12m0 0 4-4m-4 4-4-4M4 17v3h16v-3"/></svg></div><div><b id="stat-latest">—</b><span>最新正式版</span></div></div>
+          <div class="stat-card" data-go="settings"><div class="stat-icon purple"><svg viewBox="0 0 24 24"><path d="M4 8h16v8H4zM8 4v4M16 4v4M8 16v4M16 16v4"/></svg></div><div><b id="stat-mem">4 GB</b><span>分配内存</span></div></div>
+        </div>
+
+        <div class="home-grid">
+          <div class="card">
+            <div class="card-head"><h3>当前版本</h3><button class="text-btn" data-go="versions">管理版本 →</button></div>
+            <div class="current-version" id="current-version">
+              <div class="empty-mini">尚未选择版本，去「下载游戏」安装一个吧</div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-head"><h3>最近动态</h3><button class="text-btn" id="btn-log-2">查看全部 →</button></div>
+            <div class="recent-log" id="recent-log"><div class="empty-mini">暂无运行记录</div></div>
+          </div>
+        </div>
+
+        <div class="card tip-card">
+          <div class="tip-icon">i</div>
+          <div><b>关于账号与合规</b><p>本工具仅下载 Mojang 公开分发的游戏文件并生成启动命令，不提供任何绕过正版验证的能力。离线账户只适用于单机与局域网；加入正版服务器请先通过官方启动器登录正版账号。</p></div>
+        </div>
+      </section>
+
+      <!-- 下载 -->
+      <section class="page" id="page-download">
+        <div class="page-head">
+          <div><h2>下载游戏</h2><p>版本列表来自 Mojang 官方清单，文件下载时自动校验 SHA1</p></div>
+          <button class="btn ghost" id="btn-refresh-versions"><svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 5v6h-6"/></svg>刷新清单</button>
+        </div>
+
+        <div class="download-progress card" id="download-progress" hidden>
+          <div class="dp-head"><div><b id="dp-phase">准备中</b><span id="dp-msg">…</span></div><button class="btn small danger-ghost" id="btn-cancel-download">取消下载</button></div>
+          <div class="bar"><div class="bar-fill" id="dp-fill"></div></div>
+          <div class="dp-meta"><span id="dp-count">0 / 0 文件</span><span id="dp-bytes">0 B / 0 B</span><span id="dp-speed">0 B/s</span><span id="dp-eta">—</span></div>
+          <div class="dp-current">当前：<span id="dp-current">—</span></div>
+        </div>
+
+        <div class="src-row" id="src-row" hidden>
+          <span>下载源</span>
+          <button class="src-btn" type="button" data-src="official">官方源</button>
+          <button class="src-btn" type="button" data-src="mirror">国内加速</button>
+          <em id="src-hint"></em>
+        </div>
+
+        <div class="toolbar">
+          <div class="tabs" id="ver-tabs">
+            <button class="tab active" data-type="release">正式版</button>
+            <button class="tab" data-type="snapshot">快照版</button>
+            <button class="tab" data-type="old_beta">远古版</button>
+            <button class="tab" data-type="installed">已安装</button>
+          </div>
+          <div class="toolbar-right">
+            <div class="search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m16 16 5 5"/></svg><input id="ver-search" placeholder="搜索版本号，如 1.20.1"></div>
+          </div>
+        </div>
+        <div class="version-list" id="version-list"><div class="loading">正在加载版本清单…</div></div>
+        <div class="list-more" id="list-more" hidden><button class="btn ghost" id="btn-more">显示更多版本</button></div>
+      </section>
+
+      <!-- 版本管理 -->
+      <section class="page" id="page-versions">
+        <div class="page-head">
+          <div><h2>版本管理</h2><p>管理已安装的游戏版本，可快速切换、定位文件夹或删除</p></div>
+          <button class="btn ghost" id="btn-open-gamedir"><svg viewBox="0 0 24 24"><path d="M3 6h7l2 2h9v11H3z"/></svg>打开游戏目录</button>
+        </div>
+        <div class="storage-bar" id="storage-bar" hidden>
+          <div class="storage-stats">
+            <div><b id="st-count">0 个版本</b><span id="st-used">占用 —</span></div>
+            <div><b id="st-free">—</b><span>可用空间</span></div>
+            <div><b id="st-cache">—</b><span>可清理缓存</span></div>
+          </div>
+          <div class="row-btns">
+            <button class="btn ghost small" id="btn-storage-refresh">刷新</button>
+            <button class="btn ghost small danger-ghost" id="btn-clear-cache">清理缓存</button>
+          </div>
+        </div>
+        <div class="installed-list" id="installed-list"></div>
+      </section>
+
+      <!-- 模组 -->
+      <section class="page" id="page-mods">
+        <div class="page-head">
+          <div><h2>模组管理</h2><p id="mods-path">扫描本地 mods 文件夹，启用 / 禁用 / 删除模组 jar</p></div>
+          <div class="head-actions">
+            <select id="mods-version" class="select"></select>
+            <button class="btn ghost" id="btn-open-mods"><svg viewBox="0 0 24 24"><path d="M3 6h7l2 2h9v11H3z"/></svg>打开文件夹</button>
+            <button class="btn ghost" id="btn-refresh-mods"><svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 5v6h-6"/></svg></button>
+          </div>
+        </div>
+        <div class="card mods-hint">把 <code>.jar</code> 模组文件放入上方目录后点击刷新即可。禁用会把文件改名为 <code>.jar.disabled</code>，不会删除文件。模组需要对应的 Forge / Fabric 加载器，本轻量版不内置加载器安装。</div>
+        <div class="mods-list" id="mods-list"></div>
+      </section>
+
+      <!-- 资源下载：模组 / 整合包 -->
+      <section class="page" id="page-addons">
+        <div class="page-head">
+          <div><h2>资源下载</h2><p>来自 Modrinth 的公开模组与整合包，下载时逐个校验 SHA1 / SHA512</p></div>
+          <button class="btn ghost" id="btn-addon-refresh"><svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 5v6h-6"/></svg>刷新</button>
+        </div>
+
+        <div class="download-progress card addon-progress" id="addon-progress" hidden>
+          <div class="dp-head"><div><b id="ap-phase">准备中</b><span id="ap-msg">…</span></div><button class="btn small danger-ghost" id="btn-addon-cancel">取消下载</button></div>
+          <div class="bar"><div class="bar-fill" id="ap-fill"></div></div>
+          <div class="dp-meta"><span id="ap-count">0 / 0 文件</span><span id="ap-bytes">0 B / 0 B</span><span id="ap-speed">0 B/s</span><span id="ap-pct">0%</span></div>
+          <div class="dp-current">当前：<span id="ap-current">—</span></div>
+        </div>
+
+        <div class="addon-tabs" id="addon-tabs">
+          <button class="atab active" data-kind="mod"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg>下载模组</button>
+          <button class="atab" data-kind="modpack"><svg viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5zM3 12l9 5 9-5M3 16l9 5 9-5"/></svg>下载整合包</button>
+          <span class="addon-source">数据源 · Modrinth　|　仅下载创作者公开分发的文件</span>
+        </div>
+
+        <div class="toolbar addon-toolbar">
+          <div class="search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m16 16 5 5"/></svg><input id="addon-search" placeholder="搜索名称，如 sodium / 优化 / 冒险"></div>
+          <select id="addon-mcver" class="select" title="按 Minecraft 版本筛选"><option value="all">全部 MC 版本</option></select>
+          <select id="addon-loader" class="select" title="按加载器筛选">
+            <option value="all">全部加载器</option>
+            <option value="fabric">Fabric</option>
+            <option value="forge">Forge</option>
+            <option value="neoforge">NeoForge</option>
+            <option value="quilt">Quilt</option>
+          </select>
+          <select id="addon-sort" class="select" title="排序">
+            <option value="relevance">相关度</option><option value="downloads">下载量</option>
+            <option value="newest">最新发布</option><option value="updated">最近更新</option>
+          </select>
+          <button class="btn primary small" id="btn-addon-go">搜索</button>
+        </div>
+
+        <div class="card addon-target" id="addon-target">
+          <div class="at-info"><b>模组安装到</b><span id="addon-target-desc">当前版本的 mods 文件夹</span></div>
+          <select id="addon-target-version" class="select"></select>
+          <button class="btn ghost small" id="btn-addon-openmods">打开目录</button>
+        </div>
+
+        <div class="addon-grid" id="addon-grid"><div class="loading">正在载入热门资源…</div></div>
+        <div class="list-more" id="addon-more" hidden><button class="btn ghost" id="btn-addon-more">加载更多</button></div>
+
+        <div class="card pack-section" id="pack-section" hidden>
+          <div class="card-head"><h3>已安装的整合包</h3><span class="badge" id="pack-count">0</span></div>
+          <div class="pack-list" id="pack-list"></div>
+        </div>
+      </section>
+
+      <!-- 设置 -->
+      <section class="page" id="page-settings">
+        <div class="page-head"><div><h2>设置</h2><p>所有配置自动保存在本地 config.json，仅监听 127.0.0.1</p></div></div>
+        <div class="settings-grid">
+          <div class="card setting-card">
+            <div class="card-head"><h3>账户</h3><span class="badge" id="acct-badge">离线</span></div>
+            <div class="acct-row">
+              <div class="acct-avatar" id="acct-avatar">S</div>
+              <div class="acct-info">
+                <b id="acct-name">Steve</b>
+                <span id="acct-type">离线登录 · 仅单机与局域网</span>
+              </div>
+              <button class="btn primary small" id="btn-account">登录 / 切换</button>
+            </div>
+            <p class="hint" id="acct-hint">离线账号随便填名字就能玩单机；要和别人联机进正版服务器，用「正版登录」。</p>
+          </div>
+
+          <div class="card setting-card settings-pc">
+            <div class="card-head"><h3>Java 环境（自动安装）</h3><span class="badge" id="java-badge">检测中</span></div>
+            <div class="java-status" id="java-status">正在检测…</div>
+            <div class="java-progress" id="java-progress" hidden>
+              <div class="jp-head"><b id="jp-phase">准备中</b><span id="jp-pct">0%</span></div>
+              <div class="bar"><div class="bar-fill" id="jp-fill"></div></div>
+              <div class="jp-msg" id="jp-msg">…</div>
+              <button class="btn ghost small danger-ghost" id="btn-java-cancel">取消安装</button>
+            </div>
+            <div class="runtime-list" id="runtime-list"></div>
+            <label class="switch-row"><span><b>自动安装 Java</b><small>缺少对应版本时自动下载 Temurin JRE 并配置好</small></span><input type="checkbox" id="cfg-autoInstallJava"><i></i></label>
+            <div class="row-btns">
+              <select id="java-major" class="select" style="width:118px"><option value="8">Java 8</option><option value="11">Java 11</option><option value="16">Java 16</option><option value="17">Java 17</option><option value="21" selected>Java 21</option><option value="25">Java 25</option></select>
+              <button class="btn ghost small" id="btn-install-java">安装 / 重装</button>
+              <button class="btn ghost small" id="btn-detect-java">重新检测</button>
+            </div>
+            <label class="field"><span>java.exe 路径（留空自动选择，一般不用填）</span><input id="cfg-javaPath" type="text" placeholder="自动检测 / 自动安装"></label>
+            <p class="hint">启动器会按游戏版本自动匹配 Java 主版本：1.16 及以下 → 8，1.17 → 16，1.18~1.20 → 17，1.21+ → 21，26.x → 25。下载的 JRE 放在项目 <code>runtime/java</code> 目录，绿色免安装、不写注册表。</p>
+          </div>
+
+          <div class="card setting-card settings-pc">
+            <div class="card-head"><h3>游戏目录</h3></div>
+            <label class="field"><span>.minecraft 路径</span><input id="cfg-gameDir" type="text"></label>
+            <div class="row-btns"><button class="btn ghost small" id="btn-open-gamedir-2">打开目录</button></div>
+            <label class="switch-row"><span><b>版本隔离</b><small>每个版本的存档、模组、配置单独存放</small></span><input type="checkbox" id="cfg-versionIsolation"><i></i></label>
+            <p class="hint" id="dir-hint"></p>
+          </div>
+
+          <div class="card setting-card settings-pc">
+            <div class="card-head"><h3>内存与启动</h3></div>
+            <label class="field"><span>最大内存分配：<b id="mem-label">4096 MB</b></span><input id="cfg-memory" type="range" min="1024" max="16384" step="256"></label>
+            <p class="hint" id="ram-hint"></p>
+            <label class="field"><span>附加 JVM 参数</span><input id="cfg-jvmArgs" type="text" placeholder="例如 -XX:+UseG1GC"></label>
+            <div class="two-col">
+              <label class="field"><span>窗口宽度</span><input id="cfg-width" type="number" min="320"></label>
+              <label class="field"><span>窗口高度</span><input id="cfg-height" type="number" min="240"></label>
+            </div>
+            <label class="switch-row"><span><b>全屏启动</b><small>直接以全屏进入游戏（忽略上面的窗口宽高）</small></span><input type="checkbox" id="cfg-fullscreen"><i></i></label>
+            <label class="field"><span>启动后直接加入服务器（可选）</span><input id="cfg-server" type="text" placeholder="mc.example.com"></label>
+          </div>
+
+          <div class="card setting-card settings-pc">
+            <div class="card-head"><h3>下载</h3></div>
+            <label class="field"><span>下载源</span><select id="cfg-downloadSource" class="select"><option value="official">Mojang 官方源</option><option value="mirror">BMCLAPI 国内镜像（失败自动回退官方）</option></select></label>
+            <label class="field"><span>并发数：<b id="con-label">12</b></span><input id="cfg-concurrency" type="range" min="1" max="32" step="1"></label>
+            <label class="switch-row"><span><b>下载资源文件</b><small>声音、材质等；关闭可大幅加快安装</small></span><input type="checkbox" id="cfg-includeAssets"><i></i></label>
+            <p class="hint">每个文件都会校验 SHA1，已存在且校验通过的文件会跳过，重复点击下载即可补全缺失文件。</p>
+          </div>
+
+          <div class="card setting-card">
+            <div class="card-head"><h3>界面与其他</h3></div>
+            <label class="field"><span>主题</span><select id="cfg-theme" class="select"><option value="light">浅色</option><option value="dark">深色</option></select></label>
+            <div class="about-box"><b>LiteCraft v1.3.0</b><span>轻量 · 零第三方依赖 · Node.js + 原生前端</span><span>模组 / 整合包来源：Modrinth · 仅在本机 127.0.0.1 提供服务</span></div>
+          </div>
+
+          <div class="card setting-card" id="card-tools">
+            <div class="card-head"><h3>诊断与界面</h3><span class="badge" id="tools-badge">正常</span></div>
+            <div class="row-btns" style="margin-bottom:10px">
+              <button class="btn ghost small" id="btn-diag-view">上次启动错误</button>
+              <button class="btn ghost small" id="btn-diag-copy">复制全文</button>
+              <button class="btn ghost small danger-ghost" id="btn-diag-clear">清除记录</button>
+            </div>
+            <p class="hint" id="diag-hint">还没有记录到启动错误。</p>
+            <div class="row-btns" style="margin:10px 0">
+              <button class="btn ghost small" id="btn-env-check">检查运行环境</button>
+              <button class="btn ghost small" id="btn-env-repair">重新解压运行环境</button>
+            </div>
+            <p class="hint" id="env-hint">启动不了时先点「检查运行环境」；提示缺图形库 / 原生库，就点「重新解压运行环境」。</p>
+            <div class="hotui-box">
+              <b>界面热替换</b>
+              <span id="hotui-state">全部使用安装包内置界面</span>
+              <code id="hotui-dir">—</code>
+              <p class="hint">把 app.js / style.css 放进上面这个目录，重启 App 即生效，不用重新签名、不用重装。删掉文件就恢复内置版。</p>
+              <div class="row-btns"><button class="btn ghost small" id="btn-hotui-copy">复制目录路径</button></div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- 底部启动栏 -->
+  <div class="launchbar">
+    <div class="launchbar-left">
+      <div class="launch-version"><span>当前版本</span><select id="launch-version" class="select"><option value="">未安装版本</option></select></div>
+      <div class="launch-meta" id="launch-meta">—</div>
+    </div>
+    <div class="launchbar-right">
+      <button class="icon-btn" id="btn-copy-cmd" title="复制启动命令"><svg viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg></button>
+      <button class="icon-btn" id="btn-export" title="导出独立启动脚本"><svg viewBox="0 0 24 24"><path d="M12 3v12m0 0 4-4m-4 4-4-4M4 17v3h16v-3"/></svg></button>
+      <button class="btn primary launch-btn" id="btn-launch"><svg viewBox="0 0 24 24"><path d="m8 5 11 7-11 7z" fill="currentColor" stroke="none"/></svg><span>启动游戏</span></button>
+    </div>
+  </div>
+
+  <!-- 状态栏 -->
+  <footer class="statusbar">
+    <div class="status-left"><span class="dot" id="dot-java"></span><span id="status-java">Java 检测中</span><span class="sep">|</span><span id="status-source">官方源</span><span class="sep">|</span><span id="status-task">空闲</span></div>
+    <div class="status-right"><span id="status-count">0 个版本</span><span class="sep">|</span><span id="status-disk">—</span><span class="sep">|</span><span id="status-clock">—</span></div>
+  </footer>
+
+  <!-- 手机模式：我的整合包 -->
+  <button id="btn-build" class="fab-build" hidden>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h16v11H4zM4 8l2-4h12l2 4M9 12h6M12 9v6"/></svg>
+    <span>我的整合包</span><b id="build-count">0</b>
+  </button>
+
+  <!-- 内置引擎模式（APK）：版本 / 下载 / 启动 -->
+  <div id="shell-bar" class="shell-bar" hidden>
+    <button id="shell-ver" class="shell-chip" type="button" title="选择要玩的版本">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      <span id="shell-ver-text">选择版本</span>
+    </button>
+    <button id="shell-dl" class="shell-btn" type="button" title="下载这个版本">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v11m0 0l4.5-4.5M12 14l-4.5-4.5M4 19h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span id="shell-dl-text">下载</span>
+    </button>
+    <button id="shell-play" class="shell-btn primary" type="button">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4.5l12 7.5-12 7.5z"/></svg>
+      <span>启动</span>
+    </button>
+  </div>
+</div>
+
+<!-- 下载浮窗：显示下到第几步，可收起；收起后停在屏幕右侧，点一下就能重新打开 -->
+<div class="dlf" id="dlf" hidden>
+  <button class="dlf-close" id="dlf-close" type="button" aria-label="收起">✕</button>
+  <div class="dlf-head">
+    <div class="dlf-ring" id="dlf-ring"><span id="dlf-pct">0%</span></div>
+    <div class="dlf-title">
+      <b id="dlf-title">下载中</b>
+      <span id="dlf-sub">第 1 步 / 共 3 步</span>
+    </div>
+  </div>
+  <ol class="dlf-steps" id="dlf-steps"></ol>
+  <div class="bar dlf-bar"><div class="bar-fill" id="dlf-fill"></div></div>
+  <div class="dlf-meta" id="dlf-meta"></div>
+  <div class="dlf-cur" id="dlf-cur" hidden></div>
+  <div class="dlf-foot">
+    <button class="btn ghost small" id="dlf-min" type="button">收到右边</button>
+    <button class="btn primary small" id="dlf-retry" type="button" hidden>重试下载</button>
+    <button class="btn danger-ghost small" id="dlf-cancel" type="button" hidden>取消下载</button>
+  </div>
+</div>
+<button class="dlf-dock" id="dlf-dock" type="button" aria-label="查看下载进度" hidden>
+  <span class="dlf-ring" id="dlf-dock-ring"><span id="dlf-dock-pct">0%</span></span>
+  <em>下载</em>
+</button>
+
+<!-- 日志抽屉 -->
+<div class="drawer-mask" id="drawer-mask"></div>
+<aside class="log-drawer" id="log-drawer">
+  <div class="drawer-head"><div><b>运行日志</b><span id="log-count">0 条</span></div><div><button class="btn ghost small" id="btn-copy-log">复制</button><button class="btn ghost small" id="btn-clear-log">清空</button><button class="icon-btn" id="btn-close-log">✕</button></div></div>
+  <div class="log-body" id="log-body"></div>
+</aside>
+
+<!-- 安装面板 -->
+<div class="modal-mask" id="modal-mask"><div class="modal" id="modal"></div></div>
+<div class="toast-wrap" id="toast-wrap"></div>
+
+<script src="pwa-api.js"></script>
+<script src="app.js"></script>
+<script src="splash.js"></script>
+</body>
+</html>

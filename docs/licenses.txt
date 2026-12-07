@@ -1,0 +1,40 @@
+﻿LiteCraft 整合包 — 第三方组件与许可说明
+==========================================
+
+本包随附以下第三方开源组件的官方原始二进制，均未作修改：
+
+1) Node.js 22.22.2（LiteCraft\bin\node.exe）
+   许可：MIT License
+   完整许可文本：LiteCraft\LICENSE-Node.txt
+   官方网站：https://nodejs.org/
+
+2) Eclipse Temurin JRE 21.0.13（LiteCraft\runtime\java\21\）
+   许可：GNU General Public License v2 + Classpath Exception
+   下载来源：清华大学开源软件镜像站 Adoptium 镜像
+   官方网站：https://adoptium.net/
+   说明：绿色解压使用，不写注册表、不修改系统环境变量。
+
+3) Minecraft 客户端、资源与版本元数据
+   版权归 Mojang Studios / Microsoft 所有。
+   本整合包不包含任何游戏文件；启动器仅在用户主动选择版本后，
+   从 Mojang 官方服务器下载其公开分发的文件。
+   版本清单来源：https://piston-meta.mojang.com/
+
+4) Modrinth 模组 / 整合包（运行时按需下载，不随包附带）
+   本包不含任何 Mod 或整合包内容。用户主动在「资源下载」中选择后，
+   启动器通过 Modrinth 公开 API 检索，并从创作者指定的 CDN 下载文件，
+   逐文件校验 SHA1 / SHA512。所下载内容的版权归各自作者 / 上传者所有，
+   使用须遵守各项目在其 Modrinth 页面标注的许可协议。
+   Modrinth: https://modrinth.com/  |  API: https://docs.modrinth.com/
+   加载器元数据来源：Fabric Meta / Quilt Meta（均为公开接口）。
+
+合规声明
+--------
+  - 本启动器不提供、也不尝试提供任何绕过正版验证的能力。
+  - 离线账户仅适用于单机与局域网游戏。
+  - 访问需要正版验证的服务器，请在「登录 / 切换」里使用正版登录，
+    并以自己合法购买的微软账号通过官方 OAuth 验证。
+  - 本包不预置任何 Mod、第三方游戏资源或他人制作的整合包内容；
+    相关文件均由用户在运行时自行选择下载。
+
+LiteCraft 自身代码为本项目原创，可自由用于个人学习与使用。

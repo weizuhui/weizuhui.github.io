@@ -1,0 +1,104 @@
+/* LiteCraft splash screen - 3s animated grass-block logo */
+:root{
+  --sp-bg-a:#f8fcf5; --sp-bg-b:#e5f1e0; --sp-halo:rgba(94,170,70,.20);
+  --sp-fg:#1e2d1c; --sp-fg-2:#6c846b; --sp-track:#d9e7d4;
+  --sp-bar-a:#4e9c32; --sp-bar-b:#8ed267; --sp-dust:rgba(84,150,58,.42);
+}
+[data-theme="dark"]{
+  --sp-bg-a:#121d16; --sp-bg-b:#0a120e; --sp-halo:rgba(74,190,96,.14);
+  --sp-fg:#e9f5e6; --sp-fg-2:#8dab91; --sp-track:#22352a;
+  --sp-bar-a:#4cae3d; --sp-bar-b:#8fdb70; --sp-dust:rgba(120,210,120,.30);
+}
+.splash{
+  position:fixed;inset:0;z-index:2147483647;display:grid;place-items:center;
+  background:radial-gradient(125% 95% at 50% 40%,var(--sp-bg-a),var(--sp-bg-b));
+  color:var(--sp-fg);overflow:hidden;cursor:pointer;user-select:none;
+  transition:background .3s,color .3s;
+}
+.splash *{box-sizing:border-box}
+.splash-halo{
+  position:absolute;width:74vmin;height:74vmin;border-radius:50%;pointer-events:none;
+  background:radial-gradient(circle,var(--sp-halo),transparent 68%);
+  animation:sp-halo 3s ease-in-out infinite alternate;
+}
+.splash-particles{position:absolute;inset:0;pointer-events:none}
+.splash-particles i{
+  position:absolute;bottom:-24px;left:var(--x);width:var(--sz);height:var(--sz);
+  background:var(--sp-dust);border-radius:1px;opacity:0;
+  animation:sp-rise var(--dur) linear var(--delay) infinite;
+}
+.splash-center{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center}
+.sp-cube{width:196px;height:206px;animation:sp-drop .85s cubic-bezier(.18,1.28,.34,1) both}
+.splash .cube-svg{
+  width:196px;height:206px;display:block;overflow:visible;
+  filter:drop-shadow(0 16px 18px rgba(40,80,30,.18));
+  animation:sp-float 2.6s ease-in-out .85s infinite;
+}
+.sp-sheen{opacity:0;animation:sp-sweep 2.1s ease-in-out .95s 1 forwards}
+.sp-title{
+  margin:4px 0 0;font-size:33px;font-weight:800;letter-spacing:6px;line-height:1.2;
+  animation:sp-title .72s cubic-bezier(.2,.85,.25,1) .5s both;
+}
+.sp-sub{
+  margin:9px 0 0;font-size:12.5px;letter-spacing:2px;color:var(--sp-fg-2);
+  animation:sp-fade .6s ease .9s both;
+}
+.sp-progress{
+  width:230px;height:3px;margin-top:32px;border-radius:4px;overflow:hidden;
+  background:var(--sp-track);animation:sp-fade .5s ease 1.05s both;
+}
+.sp-bar{
+  position:relative;width:100%;height:100%;border-radius:4px;transform:scaleX(0);transform-origin:left center;
+  background:linear-gradient(90deg,var(--sp-bar-a),var(--sp-bar-b));
+  animation:sp-fill 3s linear .15s forwards;
+}
+.sp-bar::after{
+  content:"";position:absolute;inset:0;
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.6),transparent);
+  animation:sp-shine 1.2s linear .4s infinite;
+}
+.sp-status{
+  width:230px;display:flex;justify-content:space-between;margin-top:10px;
+  font-size:11px;color:var(--sp-fg-2);animation:sp-fade .5s ease 1.1s both;
+}
+.sp-skip{opacity:.72}
+.sp-skip:hover{opacity:1;text-decoration:underline}
+.splash.sp-out{animation:sp-out .45s ease forwards;pointer-events:none}
+
+@keyframes sp-halo{
+  from{transform:scale(.85) translateY(10px);opacity:.6}
+  to{transform:scale(1.12) translateY(-8px);opacity:1}
+}
+@keyframes sp-rise{
+  0%{transform:translateY(0) rotate(0);opacity:0}
+  16%{opacity:.9}
+  100%{transform:translateY(-72vh) rotate(220deg);opacity:0}
+}
+@keyframes sp-drop{
+  0%{opacity:0;transform:translateY(-90px) scale(.65) rotate(-14deg)}
+  60%{opacity:1}
+  100%{opacity:1;transform:none}
+}
+@keyframes sp-float{
+  0%,100%{transform:translateY(0) rotate(0)}
+  50%{transform:translateY(-9px) rotate(1.6deg)}
+}
+@keyframes sp-title{
+  from{opacity:0;transform:translateY(16px);letter-spacing:15px}
+  to{opacity:1;transform:none;letter-spacing:6px}
+}
+@keyframes sp-fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes sp-fill{to{transform:scaleX(1)}}
+@keyframes sp-shine{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
+@keyframes sp-sweep{
+  0%{transform:translateX(0) skewX(-20deg);opacity:0}
+  18%{opacity:.3}
+  82%{opacity:.3}
+  100%{transform:translateX(330px) skewX(-20deg);opacity:0}
+}
+@keyframes sp-out{to{opacity:0;transform:scale(1.05);filter:blur(5px)}}
+
+@media (prefers-reduced-motion:reduce){
+  .splash-halo,.splash .cube-svg,.splash-particles i,.sp-sheen,.sp-bar::after{animation:none!important}
+  .sp-cube,.sp-title,.sp-sub,.sp-progress,.sp-status{animation-duration:.01ms!important}
+}

@@ -3,7 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="LiteCraft — 轻量 Minecraft 下载与启动器。绿色便携整合包，内置 Node.js 22 与 Eclipse Temurin JRE 21，解压即用，无需安装。">
+<meta name="description" content="LiteCraft — 轻量 Minecraft 下载与启动器，作者韦祖晖。绿色便携整合包，内置 Node.js 22 与 Eclipse Temurin JRE 21，解压即用，无需安装。">
+<meta name="author" content="韦祖晖">
 <title>LiteCraft — 轻量 Minecraft 启动器 · Windows 便携版下载</title>
 <style>
   :root{
@@ -95,6 +96,8 @@
   .hero-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.02fr);gap:46px;align-items:center}
   .hello{font-family:var(--mono);font-size:11.5px;color:var(--pink);letter-spacing:.1em;margin-bottom:20px}
   .hello::before{content:"// ";color:var(--muted)}
+  .hero-byline{display:inline-flex;align-items:center;gap:6px;font-family:var(--mono);font-size:11px;letter-spacing:.08em;color:var(--dim);margin:0 0 16px;padding:5px 11px;border:1px solid var(--border-hi);border-radius:999px;background:rgba(255,255,255,.7)}
+  .hero-byline b{color:var(--pink);font-weight:700}
   h1{font-size:clamp(34px,4.9vw,58px);line-height:1.15;letter-spacing:-.045em;margin:0 0 18px;font-weight:700}
   h1 .accent{color:var(--pink)}
   .hero-sub{font-size:15.5px;color:var(--dim);max-width:440px;margin:0 0 28px;line-height:1.85}
@@ -398,8 +401,9 @@
         <div class="hero-grid">
           <div>
             <div class="hello">PORTABLE · ZERO INSTALL · MINECRAFT LAUNCHER</div>
+            <div class="hero-byline">作者 / 维护者 · <b>韦祖晖</b></div>
             <h1>轻量的方块世界，<br><span class="accent">解压即用</span>。</h1>
-            <p class="hero-sub">LiteCraft 是一个<strong>纯本地运行</strong>的 Minecraft 下载与启动器：PCL2 风格的界面，内置 Node.js 22 与 Eclipse Temurin JRE 21——不用装 Node、不用装 Java、不写注册表。<strong>v1.3.0</strong> 补齐了 BMCLAPI 全链路镜像回退、全屏启动与按版本独立参数，并把手机端「一键下载 → 自动启动」与运行环境自检做稳。</p>
+            <p class="hero-sub">LiteCraft 是一个<strong>纯本地运行</strong>的 Minecraft 下载与启动器：PCL2 风格的界面，内置 Node.js 22 与 Eclipse Temurin JRE 21——不用装 Node、不用装 Java、不写注册表。<strong>v1.3.0</strong> 补齐了 BMCLAPI 全链路镜像回退、全屏启动与按版本独立参数，并把手机端「一键下载 → 自动启动」与运行环境自检做稳。本项目由 <strong>韦祖晖</strong> 制作与维护。</p>
             <div class="cta">
               <a class="btn primary btn-lg" id="mainDl" href="https://ghfast.top/https://github.com/weizuhui/litecraft/releases/download/v1.3.0/LiteCraft-Portable.zip" download="LiteCraft-Portable.zip">↓ 下载 Windows 便携版 · v1.3.0</a>
               <a class="btn ghost btn-lg" href="https://ghfast.top/https://github.com/weizuhui/litecraft/releases/download/v1.3.0/LiteCraft-Android.apk" download="LiteCraft-Android.apk">📱 安卓 App（内置 JRE）</a>
